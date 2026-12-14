@@ -111,9 +111,32 @@ var SEED=[
 ['E2E-тестирование основных сценариев','qa','h',0],
 ['Отчёт по E2E и баги на доске','qa','m',0]];
 var S,filter='all',dragId=null;
+
+// --- jsonbin.io синхронизация ---
+var BIN_ID='6b20073b75de94618d5a35c1';
+var API_KEY='$2a$10$fuKeImXDvGCbNZij3zaqY0miF9uKBimkmWsb3frne.YOREzJrDg3G';
+
 function seed(){var c=SEED.map(function(x,i){return{id:i+1,t:x[0],r:x[1],p:x[2],c:x[3],b:0}});return{cards:c,next:c.length+1}}
-function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.cards))return v}catch(e){}return seed()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function load(){
+  return fetch('https://api.jsonbin.io/v3/b/'+BIN_ID+'/latest',{
+    headers:{'X-Master-Key':API_KEY}
+  }).then(function(r){return r.json()}).then(function(j){
+    var v=j.record;
+    if(v&&Array.isArray(v.cards)&&v.cards.length)return v;
+    return seed();
+  }).catch(function(){return seed()});
+}
+
+function save(){
+  fetch('https://api.jsonbin.io/v3/b/'+BIN_ID,{
+    method:'PUT',
+    headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},
+    body:JSON.stringify(S)
+  }).catch(function(){});
+}
+// --- конец синхронизации ---
+
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function move(id,to){var k=S.cards.find(function(c){return c.id===id});if(!k||to<0||to>4)return;k.c=to;save();render()}
 function render(){
@@ -172,7 +195,20 @@ function resetUI(confirmMode){
   y.addEventListener('click',function(){S=seed();save();render();resetUI(false)});
   n.addEventListener('click',function(){resetUI(false)});
   h.appendChild(y);h.appendChild(document.createTextNode(' '));h.appendChild(n)}
-S=load();chips();render();resetUI(false);
+
+// --- инициализация с синхронизацией ---
+load().then(function(v){
+  S=v;
+  chips();
+  render();
+  resetUI(false);
+});
+// опрос раз в 5 секунд — чтобы видеть изменения других
+setInterval(function(){
+  load().then(function(v){
+    if(JSON.stringify(v)!==JSON.stringify(S)){S=v;render()}
+  });
+},5000);
 </script>
 </body>
 </html>
