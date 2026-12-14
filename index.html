@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kanban: сервис управления заявками</title>
+<meta name="claude:search" content="Рабочая Kanban-доска команды для реализации сервиса управления заявками (Help Desk). Пять колонок от Backlog до Done, задачи по ролям: аналитик, Java, Frontend, тестировщик. Карточки можно перетаскивать, добавлять и фильтровать по роли. Похожа на Trello или GitHub Projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F3F5;--sf:#fff;--ink:#1C2128;--mut:#5B6470;--ln:#DADDE2;--hi:#D6453D;--md:#B87A0C;--lo:#7A8493;--acc:#2F5FD0;
+--an-bg:#DCE9FF;--an-fg:#1D4FA8;--jv-bg:#D9F2E4;--jv-fg:#17653F;--fe-bg:#E8E0FA;--fe-fg:#5530A0;--qa-bg:#FCE5D3;--qa-fg:#8F4210;--bg-bug:#FBDADA;--fg-bug:#9B1C1C;
+--c0:#8A94A3;--c1:#3B6EE8;--c2:#E39A1B;--c3:#8C54D6;--c4:#2E9E6B;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171C;--sf:#1D222A;--ink:#E8EBEF;--mut:#9AA3AF;--ln:#2C333D;--hi:#F0766F;--md:#E0A63A;--lo:#8D97A6;--acc:#7FA2F5;
+--an-bg:#1E2F4F;--an-fg:#9DC0FF;--jv-bg:#173A2A;--jv-fg:#8EDBB0;--fe-bg:#2E2450;--fe-fg:#C3AEF2;--qa-bg:#4A2A14;--qa-fg:#F5B98C;--bg-bug:#4A1D1D;--fg-bug:#F4A3A3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171C;--sf:#1D222A;--ink:#E8EBEF;--mut:#9AA3AF;--ln:#2C333D;--hi:#F0766F;--md:#E0A63A;--lo:#8D97A6;--acc:#7FA2F5;
+--an-bg:#1E2F4F;--an-fg:#9DC0FF;--jv-bg:#173A2A;--jv-fg:#8EDBB0;--fe-bg:#2E2450;--fe-fg:#C3AEF2;--qa-bg:#4A2A14;--qa-fg:#F5B98C;--bg-bug:#4A1D1D;--fg-bug:#F4A3A3;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:22px;font-weight:500;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 14px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:12px}
+.prog{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}
+.bar{width:160px;height:6px;border-radius:3px;background:var(--ln);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c4);width:0;transition:width .25s}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit;color:inherit}
+.chip{border:1px solid var(--ln);background:var(--sf);border-radius:16px;padding:4px 12px;cursor:pointer;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:14px}
+.add input[type=text]{flex:1 1 240px;min-width:0;border:1px solid var(--ln);background:var(--bg);border-radius:6px;padding:7px 10px}
+.add select{border:1px solid var(--ln);background:var(--bg);border-radius:6px;padding:7px 8px}
+.add label{display:flex;gap:5px;align-items:center;color:var(--mut);font-size:13px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;padding:7px 14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ln)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.err{color:var(--hi);font-size:13px;flex-basis:100%;display:none}
+.board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+.col{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:10px;padding:0 8px 8px;min-height:320px;border-top:3px solid var(--cc)}
+.col.over{outline:2px dashed var(--cc);outline-offset:-2px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;padding:10px 2px 8px;font-weight:500}
+.hd small{color:var(--mut);font-weight:400;font-size:12px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:9px 10px;margin-bottom:8px;cursor:grab}
+.card.drag{opacity:.45}
+.t{margin:0 0 8px;font-size:13.5px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:12px;padding:1px 8px;border-radius:5px}
+.an{background:var(--an-bg);color:var(--an-fg)}.jv{background:var(--jv-bg);color:var(--jv-fg)}.fe{background:var(--fe-bg);color:var(--fe-fg)}.qa{background:var(--qa-bg);color:var(--qa-fg)}.bug{background:var(--bg-bug);color:var(--fg-bug)}
+.pr{font-size:12px;color:var(--mut)}.pr::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pc);margin-right:5px}
+.h{--pc:var(--hi)}.m{--pc:var(--md)}.l{--pc:var(--lo)}
+.act{margin-left:auto;display:flex;gap:2px}
+.act button{border:0;background:transparent;color:var(--mut);width:26px;height:26px;border-radius:5px;cursor:pointer;font-size:16px;line-height:1}
+.act button:hover{background:var(--bg);color:var(--ink)}
+.empty{color:var(--mut);font-size:13px;padding:8px 4px}
+.foot{display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Сервис управления заявками</h1>
+  <p class="sub">Команда №4: доска реализации проекта Help Desk</p>
+  <div class="top">
+    <div class="chips" id="chips" role="group" aria-label="Фильтр по роли"></div>
+    <div class="prog"><span id="ptxt"></span><span class="bar"><i id="pbar"></i></span></div>
+  </div>
+  <div class="add">
+    <input type="text" id="nt" placeholder="Название новой задачи" aria-label="Название задачи" maxlength="120">
+    <select id="nr" aria-label="Роль"><option value="an">Аналитик</option><option value="jv">Java</option><option value="fe">Frontend</option><option value="qa">Тестировщик</option></select>
+    <select id="np" aria-label="Приоритет"><option value="h">Высокий</option><option value="m" selected>Средний</option><option value="l">Низкий</option></select>
+    <label><input type="checkbox" id="nb"> Это баг</label>
+    <button class="btn" id="na">Добавить задачу</button>
+    <div class="err" id="err" role="alert">Введите название задачи.</div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="foot"><span id="rs"><button class="btn ghost" id="reset">Сбросить доску</button></span><span>Карточки можно перетаскивать или двигать стрелками. Данные сохраняются в этом браузере.</span></div>
+</div>
+<script>
+var COLS=['Backlog','To Do','In Progress','Testing','Done'],WIP=5,KEY='helpdesk-kanban-v1';
+var ROLES={an:'Аналитик',jv:'Java',fe:'Frontend',qa:'Тестировщик'},PR={h:'высокий',m:'средний',l:'низкий'};
+var SEED=[
+['Собрать функциональные и нефункциональные требования','an','h',1],
+['Написать User Stories','an','h',1],
+['Согласовать API-контракт с Frontend и Backend','an','h',1],
+['Сформировать Product Backlog с приоритетами','an','h',1],
+['Оформить документ с требованиями','an','m',0],
+['Написать README.md и описание API','an','l',0],
+['Создать проект: Maven, Javalin, пакеты','jv','h',1],
+['Модели: заявка, пользователь, категория, статус, комментарий','jv','h',0],
+['REST: создание заявки (POST)','jv','h',0],
+['REST: список и просмотр заявок (GET)','jv','h',0],
+['Назначение категории и ответственного сисадмина','jv','h',0],
+['Изменение статуса заявки (PUT)','jv','h',0],
+['Комментарии к заявкам','jv','m',0],
+['История изменений заявки','jv','m',0],
+['Поиск и фильтрация заявок','jv','m',0],
+['Валидация и обработка ошибок (400, 404, 500)','jv','m',0],
+['CI Pipeline: GitHub Actions, mvn clean package','jv','h',0],
+['Макеты страниц и навигация','fe','h',0],
+['Страница со списком заявок','fe','h',0],
+['Форма создания заявки','fe','h',0],
+['Страница заявки: статус, комментарии, история','fe','m',0],
+['Поиск и фильтры в интерфейсе','fe','m',0],
+['Показ ошибок API в интерфейсе','fe','m',0],
+['Тестовые сценарии и тестовые данные','qa','h',0],
+['Unit-тесты на JUnit для бизнес-логики','qa','h',0],
+['Граничные случаи и некорректные данные','qa','m',0],
+['E2E-тестирование основных сценариев','qa','h',0],
+['Отчёт по E2E и баги на доске','qa','m',0]];
+var S,filter='all',dragId=null;
+function seed(){var c=SEED.map(function(x,i){return{id:i+1,t:x[0],r:x[1],p:x[2],c:x[3],b:0}});return{cards:c,next:c.length+1}}
+function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.cards))return v}catch(e){}return seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function move(id,to){var k=S.cards.find(function(c){return c.id===id});if(!k||to<0||to>4)return;k.c=to;save();render()}
+function render(){
+  var b=document.getElementById('board');b.textContent='';
+  var colors=['--c0','--c1','--c2','--c3','--c4'];
+  COLS.forEach(function(name,ci){
+    var col=el('div','col');col.style.setProperty('--cc','var('+colors[ci]+')');
+    var items=S.cards.filter(function(k){return k.c===ci&&(filter==='all'||k.r===filter)});
+    var hd=el('div','hd');hd.appendChild(el('span',null,name));
+    hd.appendChild(el('small',null,ci===2?items.length+' из '+WIP:String(items.length)));
+    col.appendChild(hd);
+    if(!items.length)col.appendChild(el('div','empty','Перетащите сюда задачу'));
+    items.forEach(function(k){
+      var cd=el('div','card');cd.draggable=true;
+      cd.addEventListener('dragstart',function(e){dragId=k.id;cd.classList.add('drag');try{e.dataTransfer.setData('text/plain',String(k.id))}catch(x){}});
+      cd.addEventListener('dragend',function(){cd.classList.remove('drag')});
+      cd.appendChild(el('p','t',k.t));
+      var m=el('div','meta');
+      if(k.b)m.appendChild(el('span','tag bug','Баг'));
+      m.appendChild(el('span','tag '+k.r,ROLES[k.r]));
+      m.appendChild(el('span','pr '+k.p,PR[k.p]));
+      var a=el('div','act');
+      [['‹','Влево',-1],['›','Вправо',1],['×','Удалить',0]].forEach(function(d){
+        var bt=el('button',null,d[0]);bt.setAttribute('aria-label',d[1]+': '+k.t);
+        bt.addEventListener('click',function(){if(d[2]===0){S.cards=S.cards.filter(function(z){return z.id!==k.id});save();render()}else move(k.id,k.c+d[2])});
+        a.appendChild(bt)});
+      m.appendChild(a);cd.appendChild(m);col.appendChild(cd)});
+    col.addEventListener('dragover',function(e){e.preventDefault();col.classList.add('over')});
+    col.addEventListener('dragleave',function(){col.classList.remove('over')});
+    col.addEventListener('drop',function(e){e.preventDefault();col.classList.remove('over');if(dragId!=null)move(dragId,ci);dragId=null});
+    b.appendChild(col)});
+  var done=S.cards.filter(function(k){return k.c===4}).length,tot=S.cards.length;
+  document.getElementById('ptxt').textContent='Готово: '+done+' из '+tot;
+  document.getElementById('pbar').style.width=(tot?Math.round(done*100/tot):0)+'%';
+}
+function chips(){
+  var w=document.getElementById('chips');
+  [['all','Все']].concat(Object.keys(ROLES).map(function(k){return[k,ROLES[k]]})).forEach(function(d){
+    var c=el('button','chip',d[1]);c.setAttribute('aria-pressed',d[0]==='all');c.dataset.f=d[0];
+    c.addEventListener('click',function(){filter=d[0];Array.prototype.forEach.call(w.children,function(x){x.setAttribute('aria-pressed',x.dataset.f===filter)});render()});
+    w.appendChild(c)})}
+function addTask(){
+  var i=document.getElementById('nt'),t=i.value.trim(),er=document.getElementById('err');
+  if(!t){er.style.display='block';i.focus();return}
+  er.style.display='none';
+  S.cards.push({id:S.next++,t:t,r:document.getElementById('nr').value,p:document.getElementById('np').value,c:0,b:document.getElementById('nb').checked?1:0});
+  i.value='';document.getElementById('nb').checked=false;save();render()}
+document.getElementById('na').addEventListener('click',addTask);
+document.getElementById('nt').addEventListener('keydown',function(e){if(e.key==='Enter')addTask()});
+document.getElementById('nt').addEventListener('input',function(){document.getElementById('err').style.display='none'});
+function resetUI(confirmMode){
+  var h=document.getElementById('rs');h.textContent='';
+  if(!confirmMode){var r=el('button','btn ghost','Сбросить доску');r.addEventListener('click',function(){resetUI(true)});h.appendChild(r);return}
+  h.appendChild(el('span',null,'Вернуть исходные задачи? '));
+  var y=el('button','btn','Да, сбросить'),n=el('button','btn ghost','Отмена');
+  y.addEventListener('click',function(){S=seed();save();render();resetUI(false)});
+  n.addEventListener('click',function(){resetUI(false)});
+  h.appendChild(y);h.appendChild(document.createTextNode(' '));h.appendChild(n)}
+S=load();chips();render();resetUI(false);
+</script>
+</body>
+</html>
