@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kanban: сервис управления заявками</title>
-<meta name="claude:search" content="Рабочая Kanban-доска команды для реализации сервиса управления заявками (Help Desk). Пять колонок от Backlog до Done, задачи по ролям: аналитик, Java, Frontend, тестировщик. Карточки можно перетаскивать, добавлять и фильтровать по роли. Похожа на Trello или GitHub Projects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -76,7 +75,7 @@ button,select,input{font:inherit;color:inherit}
     <div class="err" id="err" role="alert">Введите название задачи.</div>
   </div>
   <div class="board" id="board"></div>
-  <div class="foot"><span id="rs"><button class="btn ghost" id="reset">Сбросить доску</button></span><span>Карточки можно перетаскивать или двигать стрелками. Данные сохраняются в этом браузере.</span></div>
+  <div class="foot"><span id="rs"><button class="btn ghost" id="reset">Сбросить доску</button></span><span>Карточки можно перетаскивать или двигать стрелками.</span></div>
 </div>
 <script>
 var COLS=['Backlog','To Do','In Progress','Testing','Done'],WIP=5,KEY='helpdesk-kanban-v1';
@@ -112,30 +111,33 @@ var SEED=[
 ['Отчёт по E2E и баги на доске','qa','m',0]];
 var S,filter='all',dragId=null;
 
-// --- jsonbin.io синхронизация ---
 var BIN_ID='6b20073b75de94618d5a35c1';
 var API_KEY='$2a$10$fuKeImXDvGCbNZij3zaqY0miF9uKBimkmWsb3frne.YOREzJrDg3G';
 
 function seed(){var c=SEED.map(function(x,i){return{id:i+1,t:x[0],r:x[1],p:x[2],c:x[3],b:0}});return{cards:c,next:c.length+1}}
 
-function load(){
+function valid(v){return v&&Array.isArray(v.cards)&&typeof v.next==='number'}
+
+function localLoad(){try{var v=JSON.parse(localStorage.getItem(KEY));if(valid(v))return v}catch(e){}return null}
+function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function cloudLoad(){
   return fetch('https://api.jsonbin.io/v3/b/'+BIN_ID+'/latest',{
     headers:{'X-Master-Key':API_KEY}
-  }).then(function(r){return r.json()}).then(function(j){
+  }).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
     var v=j.record;
-    if(v&&Array.isArray(v.cards)&&v.cards.length)return v;
-    return seed();
-  }).catch(function(){return seed()});
+    return valid(v)&&v.cards.length?v:null;
+  }).catch(function(){return null});
 }
-
-function save(){
+function cloudSave(){
   fetch('https://api.jsonbin.io/v3/b/'+BIN_ID,{
     method:'PUT',
     headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},
     body:JSON.stringify(S)
   }).catch(function(){});
 }
-// --- конец синхронизации ---
+
+function save(){localSave();cloudSave()}
 
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function move(id,to){var k=S.cards.find(function(c){return c.id===id});if(!k||to<0||to>4)return;k.c=to;save();render()}
@@ -196,17 +198,18 @@ function resetUI(confirmMode){
   n.addEventListener('click',function(){resetUI(false)});
   h.appendChild(y);h.appendChild(document.createTextNode(' '));h.appendChild(n)}
 
-// --- инициализация с синхронизацией ---
-load().then(function(v){
-  S=v;
-  chips();
-  render();
-  resetUI(false);
+// --- Инициализация: сначала локально, потом облако ---
+S=localLoad()||seed();
+chips();
+render();
+resetUI(false);
+
+cloudLoad().then(function(v){
+  if(v){S=v;localSave();render()}
 });
-// опрос раз в 5 секунд — чтобы видеть изменения других
 setInterval(function(){
-  load().then(function(v){
-    if(JSON.stringify(v)!==JSON.stringify(S)){S=v;render()}
+  cloudLoad().then(function(v){
+    if(v&&JSON.stringify(v)!==JSON.stringify(S)){S=v;localSave();render()}
   });
 },5000);
 </script>
