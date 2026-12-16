@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helpdesk · управление заявками</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div class="login-page" id="loginScreen">
+    <div class="login-box">
+        <div class="login-brand">
+            <div class="brand-mark">H</div>
+            <div>
+                <div class="brand-name">Helpdesk</div>
+                <div class="brand-sub">Служба поддержки</div>
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="field-label" for="userName">Ваше имя <span class="req">*</span></label>
+            <input type="text" id="userName" placeholder="Например, Иванова" autocomplete="off" maxlength="100">
+        </div>
+
+        <div class="field">
+            <div class="field-label">Роль</div>
+            <div class="role-switch" id="roleOptions">
+                <label class="role-item" id="userOption">
+                    <input type="radio" name="role" value="user" checked>
+                    <span>Пользователь</span>
+                </label>
+                <label class="role-item" id="adminOption">
+                    <input type="radio" name="role" value="admin">
+                    <span>Администратор</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="password-field" id="passwordField">
+            <div class="field">
+                <label class="field-label" for="adminPassword">Пароль администратора</label>
+                <div class="input-with-btn">
+                    <input type="password" id="adminPassword" placeholder="Введите пароль" autocomplete="off">
+                    <button type="button" class="btn-icon" id="togglePasswordBtn" title="Показать пароль">👁</button>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" id="loginBtn">Войти</button>
+
+        <div id="messageBox" class="message"></div>
+    </div>
+</div>
+
+<!-- ПАНЕЛЬ ПОЛЬЗОВАТЕЛЯ -->
+<div class="app-shell" id="userPanel">
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <div class="brand-mark small">H</div>
+            <span class="topbar-title">Helpdesk</span>
+            <span class="topbar-badge">Пользователь</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="userLogoutBtn">Выйти</button>
+    </header>
+
+    <main class="app-content">
+        <div class="page-head">
+            <h1>Мои заявки</h1>
+            <p class="page-sub">Создавайте обращения в службу поддержки и следите за их статусом</p>
+        </div>
+
+        <div class="tabs" id="userTabs">
+            <button type="button" class="tab-btn active" data-tab="create">Создать заявку</button>
+            <button type="button" class="tab-btn" data-tab="list">Список заявок</button>
+        </div>
+
+        <section class="tab-pane active" id="userTabCreate">
+            <form class="form-card" id="taskForm" novalidate>
+                <div class="field">
+                    <label class="field-label" for="taskTitle">Тема <span class="req">*</span></label>
+                    <input type="text" id="taskTitle" placeholder="Кратко опишите проблему">
+                </div>
+                <div class="field">
+                    <label class="field-label" for="taskDesc">Описание <span class="req">*</span></label>
+                    <textarea id="taskDesc" placeholder="Что произошло, что уже пробовали сделать"></textarea>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label class="field-label" for="taskPriority">Приоритет</label>
+                        <select id="taskPriority">
+                            <option value="Низкий">Низкий</option>
+                            <option value="Средний" selected>Средний</option>
+                            <option value="Высокий">Высокий</option>
+                            <option value="Критический">Критический</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="taskCategory">Категория</label>
+                        <select id="taskCategory">
+                            <option value="Проблема">Техническая проблема</option>
+                            <option value="Оборудование">Оборудование</option>
+                            <option value="ПО">Программное обеспечение</option>
+                            <option value="Сеть">Сеть и интернет</option>
+                            <option value="Доступы">Доступы и учётные записи</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="taskAudience">Аудитория <span class="req">*</span></label>
+                        <select id="taskAudience">
+                            <option value="" disabled selected>Выберите</option>
+                            <option value="410">410</option>
+                            <option value="413">413</option>
+                            <option value="414">414</option>
+                            <option value="418">418</option>
+                            <option value="419">419</option>
+                            <option value="420">420</option>
+                            <option value="422">422</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="createTicketBtn">Создать заявку</button>
+                </div>
+                <div id="createMessage" class="message"></div>
+            </form>
+        </section>
+
+        <section class="tab-pane" id="userTabList">
+            <div class="toolbar">
+                <input type="text" id="userSearchInput" class="search-input" placeholder="Поиск по теме или описанию">
+                <select id="userStatusFilter" class="filter-select">
+                    <option value="all">Все статусы</option>
+                    <option value="NEW">Новые</option>
+                    <option value="IN_PROGRESS">В работе</option>
+                    <option value="RESOLVED">Решённые</option>
+                    <option value="CLOSED">Закрытые</option>
+                </select>
+            </div>
+            <div class="list-meta">Найдено: <span id="userTaskCount">0</span></div>
+            <div class="task-list" id="userTaskList">
+                <div class="empty-state">Заявок пока нет</div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- ПАНЕЛЬ АДМИНИСТРАТОРА -->
+<div class="app-shell" id="adminPanel">
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <div class="brand-mark small">H</div>
+            <span class="topbar-title">Helpdesk</span>
+            <span class="topbar-badge admin">Администратор</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="adminLogoutBtn">Выйти</button>
+    </header>
+
+    <main class="app-content">
+        <div class="page-head">
+            <h1>Все заявки</h1>
+            <p class="page-sub">Просмотр и обработка обращений пользователей</p>
+        </div>
+
+        <div class="toolbar toolbar-wide">
+            <input type="text" id="adminSearchInput" class="search-input" placeholder="Поиск по тексту, исполнителю">
+            <select id="adminStatusFilter" class="filter-select">
+                <option value="all">Все статусы</option>
+                <option value="NEW">Новые</option>
+                <option value="IN_PROGRESS">В работе</option>
+                <option value="RESOLVED">Решённые</option>
+                <option value="CLOSED">Закрытые</option>
+            </select>
+            <select id="adminCategoryFilter" class="filter-select">
+                <option value="all">Все категории</option>
+                <option value="TECHNICAL_PROBLEM">Техническая проблема</option>
+                <option value="EQUIPMENT">Оборудование</option>
+                <option value="SOFTWARE">Программное обеспечение</option>
+                <option value="NETWORK">Сеть и интернет</option>
+                <option value="ACCESS">Доступы</option>
+                <option value="OTHER">Другое</option>
+            </select>
+            <select id="adminPriorityFilter" class="filter-select">
+                <option value="all">Все приоритеты</option>
+                <option value="LOW">Низкий</option>
+                <option value="MEDIUM">Средний</option>
+                <option value="HIGH">Высокий</option>
+                <option value="CRITICAL">Критический</option>
+            </select>
+            <select id="adminAudienceFilter" class="filter-select">
+                <option value="all">Все аудитории</option>
+                <option value="410">410</option>
+                <option value="413">413</option>
+                <option value="414">414</option>
+                <option value="418">418</option>
+                <option value="419">419</option>
+                <option value="420">420</option>
+                <option value="422">422</option>
+            </select>
+            <button type="button" class="btn btn-ghost" id="adminRefreshBtn">Обновить</button>
+        </div>
+
+        <div class="list-meta">Найдено: <span id="adminTaskCount">0</span></div>
+        <div class="task-list" id="adminTaskList">
+            <div class="empty-state">Заявок пока нет</div>
+        </div>
+    </main>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО -->
+<div class="modal-overlay" id="ticketModal" style="display:none;">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="modalTitle">Заявка</h3>
+            <button type="button" class="btn-icon" id="modalCloseBtn" title="Закрыть">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-info" id="modalInfo"></div>
+
+            <div class="modal-section">
+                <div class="modal-label">Статус</div>
+                <div class="modal-row">
+                    <select id="modalStatusSelect">
+                        <!-- варианты подставляются из script.js по allowedStatuses с бэкенда -->
+                    </select>
+                    <button type="button" class="btn btn-secondary" id="modalStatusApply">Применить</button>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-label">Исполнитель</div>
+                <div class="modal-row">
+                    <input type="text" id="modalAssigneeInput" placeholder="Имя исполнителя">
+                    <button type="button" class="btn btn-secondary" id="modalAssigneeApply">Назначить</button>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-label">Комментарии</div>
+                <div id="modalComments" class="modal-comments"></div>
+                <div class="modal-row">
+                    <input type="text" id="modalCommentInput" placeholder="Добавить комментарий">
+                    <button type="button" class="btn btn-secondary" id="modalCommentAdd">Отправить</button>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-label">История изменений</div>
+                <div id="modalHistory" class="modal-history"></div>
+            </div>
+
+            <div id="modalMessage" class="message"></div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -17,7 +17,7 @@ public class InMemoryTicketRepository implements TicketRepository {
     @Override public long nextId() { return seq.incrementAndGet(); }
 
     @Override public Ticket save(Ticket ticket) {
-        storage.put(ticket.id(), ticket);
+        storage.put(ticket.getId(), ticket);
         return ticket;
     }
 
@@ -27,7 +27,7 @@ public class InMemoryTicketRepository implements TicketRepository {
 
     @Override public List<Ticket> findAll() {
         return storage.values().stream()
-                .sorted(Comparator.comparingLong(Ticket::id))
+                .sorted(Comparator.comparingLong(Ticket::getId))
                 .toList();
     }
 }

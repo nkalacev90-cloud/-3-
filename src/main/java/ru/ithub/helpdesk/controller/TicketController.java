@@ -7,6 +7,7 @@ import ru.ithub.helpdesk.dto.ChangeStatusRequest;
 import ru.ithub.helpdesk.dto.CreateTicketRequest;
 import ru.ithub.helpdesk.dto.TicketFilter;
 import ru.ithub.helpdesk.model.Category;
+import ru.ithub.helpdesk.model.Priority;
 import ru.ithub.helpdesk.model.Status;
 import ru.ithub.helpdesk.service.HistoryService;
 import ru.ithub.helpdesk.service.TicketService;
@@ -29,6 +30,8 @@ public class TicketController {
             TicketFilter filter = new TicketFilter(
                     Params.optionalEnum(Status.class, ctx.queryParam("status"), "status"),
                     Params.optionalEnum(Category.class, ctx.queryParam("category"), "category"),
+                    Params.optionalEnum(Priority.class, ctx.queryParam("priority"), "priority"),
+                    ctx.queryParam("audience"),
                     ctx.queryParam("assignee"),
                     ctx.queryParam("q"));
             ctx.json(tickets.search(filter));

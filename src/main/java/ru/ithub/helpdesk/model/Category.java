@@ -4,5 +4,7 @@ public enum Category {
     TECHNICAL_PROBLEM,
     ACCESS,
     EQUIPMENT,
-    SOFTWARE
+    SOFTWARE,
+    NETWORK,
+    OTHER
 }
