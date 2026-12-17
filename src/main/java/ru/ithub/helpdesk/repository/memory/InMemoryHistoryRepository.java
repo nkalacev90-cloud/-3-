@@ -19,6 +19,6 @@ public class InMemoryHistoryRepository implements HistoryRepository {
     }
 
     @Override public List<HistoryEntry> findByTicketId(long ticketId) {
-        return storage.stream().filter(e -> e.ticketId() == ticketId).toList();
+        return storage.stream().filter(e -> e.getTicketId() == ticketId).toList();
     }
 }

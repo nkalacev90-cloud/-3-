@@ -19,6 +19,6 @@ public class InMemoryCommentRepository implements CommentRepository {
     }
 
     @Override public List<Comment> findByTicketId(long ticketId) {
-        return storage.stream().filter(c -> c.ticketId() == ticketId).toList();
+        return storage.stream().filter(c -> c.getTicketId() == ticketId).toList();
     }
 }

@@ -20,8 +20,8 @@ public class CommentService {
     public Comment add(long ticketId, CreateCommentRequest req) {
         if (req == null) throw new ValidationException("Тело запроса пустое");
         ticketService.getById(ticketId);
-        String author = Validators.requireText(req.author(), "author", 100);
-        String text = Validators.requireText(req.text(), "text", 2000);
+        String author = Validators.requireText(req.getAuthor(), "author", 100);
+        String text = Validators.requireText(req.getText(), "text", 2000);
         return repo.save(new Comment(repo.nextId(), ticketId, author, text, Instant.now()));
     }
 
