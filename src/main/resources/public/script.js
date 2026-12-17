@@ -268,7 +268,8 @@
             if (status !== 'all' && st !== status) return false;
             if (category !== 'all' && cat !== category) return false;
             if (priority !== 'all' && prio !== priority) return false;
-            if (audience !== 'all' && aud !== audience) return false;
+            const audQuery = audience.trim().toLowerCase();
+            if (audQuery && !aud.toLowerCase().includes(audQuery)) return false;
             if (q) {
                 const title = String(getField(t, 'title') || '').toLowerCase();
                 const desc = String(getField(t, 'description') || '').toLowerCase();
@@ -581,10 +582,10 @@
             return;
         }
         if (!audience) {
-            showCreateMessage('Выберите аудиторию', 'error');
+            showCreateMessage('Введите аудиторию', 'error');
             taskAudience.focus();
             return;
-        }
+}
 
         const payload = {
             title: title,
