@@ -9,35 +9,35 @@
 ## Эндпоинты
 
 ### 1. Создать тикет
-`POST /api/tickets` → `201 Created`
+Создать тикет: `POST /api/tickets`
 
 Request (`CreateTicketRequest`):
 
-```jso
+```json
 {
   "title": "Собрать функциональные и нефункциональные требования",
   "description": "Описание задачи",
   "category": "ANALYTICS",
   "priority": "HIGH",
   "audience": "420",
-  "author" : "MG"
+  "author" : "MH"
 }
 ```
 
 ### 2. Получить все заявки
-`GET app/tickets` →
+Получить все заявки: `GET /api/tickets`
 
-Получить заявку по id: `/api/tickets/{id}`
+Получить заявку по id: `GET /api/tickets/{id}`
 
 #### Можно искать по фильтрам:
 
-Получить все заявки с нужным статусом: `GET app/tickets?status=<status>` .
+Получить все заявки с нужным статусом: `GET /api/tickets?status=<status>` .
 
 какие могут быть статусы: `NEW, IN_PROGRESS, RESOLVED, CLOSED`
 
 
-Получить все завявки с нужным категорией:
-`GET app/tickets?category=<category>`
+Получить все заявки с нужной категорией:
+`GET /api/tickets?category=<category>`
 
 какие могут быть категории:
 ```
@@ -49,8 +49,8 @@ Request (`CreateTicketRequest`):
     OTHER
 ```
 
-Получить все завявки с нужным приоритетом:
-`GET app/tickets?priority=<priority>`
+Получить все заявки с нужным приоритетом:
+`GET /api/tickets?priority=<priority>`
 какие могут быть приоритеты:
 ```
     LOW,
@@ -59,13 +59,13 @@ Request (`CreateTicketRequest`):
     CRITICAL
 ```
 Получить все заявки по аудитории:
-`GET app/tickets?audience=<audience>`
+`GET /api/tickets?audience=<audience>`
 
 Получить все заявки по ответственному лицу:
-`GET app/tickets?assignee=<assignee>`
+`GET /api/tickets?assignee=<assignee>`
 
 Найти все заявки, если в названии или описании есть нужные слова:
-`GET app/tickets?q=<q>`
+`GET /api/tickets?q=<q>`
 где q = искомая строка\слово
 
 
@@ -89,7 +89,7 @@ Request (`CreateTicketRequest`):
 }
 ```
 
-Посмотреть историю измненей по заявке: `GET /api/tickets/{id}/history`
+Посмотреть историю изменений по заявке: `GET /api/tickets/{id}/history`
 
 ### 4. Добавить комментарий
 
