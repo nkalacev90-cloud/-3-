@@ -1,8 +1,11 @@
 # API Contract — Help Desk (Frontend ↔ Backend)
 
 **Base URL:** `http://localhost:7070` (порт из env `PORT`, по умолчанию `7070`)
+
 **Формат:** `application/json`
+
 **Бэкенд:** Javalin, пакет `ru.ithub.helpdesk`
+
 **Хранилище:** `data/helpdesk.json` (путь из env `DATA_FILE`)
 
 ## Эндпоинты
@@ -11,6 +14,7 @@
 `POST /api/tickets` → `201 Created`
 
 Request (`CreateTicketRequest`):
+
 ```json
 {
   "title": "Собрать функциональные и нефункциональные требования",
@@ -28,13 +32,15 @@ Request (`CreateTicketRequest`):
 Получить заявку по id: `/api/tickets/{id}`
 
 #### Можно искать по фильтрам:
-Получить все завявки с нужным статусом:
-`GET app/tickets?status=<status>` .
+
+Получить все заявки с нужным статусом: `GET app/tickets?status=<status>` .
+
 какие могут быть статусы: `NEW, IN_PROGRESS, RESOLVED, CLOSED`
 
 
 Получить все завявки с нужным категорией:
 `GET app/tickets?category=<category>`
+
 какие могут быть категории:
 ```
     TECHNICAL_PROBLEM,
@@ -68,6 +74,7 @@ Request (`CreateTicketRequest`):
 ### 3. Редактировать заявки
 
 Поменять статус: `PATCH /api/tickets/{id}/status`
+
 ```json
 {
   "status": "RESOLVED",
@@ -76,6 +83,7 @@ Request (`CreateTicketRequest`):
 ```
 
 Поменять ответственное лицо: `PATCH /api/tickets/{id}/assignee`
+
 ```json
 {
   "assignee": "LOW",
@@ -83,11 +91,12 @@ Request (`CreateTicketRequest`):
 }
 ```
 
-Посмотреть историю измненей по заявке:
-`GET /api/tickets/{id}/history`
+Посмотреть историю измненей по заявке: `GET /api/tickets/{id}/history`
 
 ### 4. Добавить комментарий
+
 `POST /api/tickets/{id}/comments`
+
 ```json
 {
   "author": "Вася",
@@ -95,4 +104,5 @@ Request (`CreateTicketRequest`):
 }
 ```
 ### 4. Получить комментарии по заявке
+
 `GET /api/tickets/{id}/comments`
