@@ -20,17 +20,79 @@ Request (`CreateTicketRequest`):
   "audience": "420",
   "author" : "MG"
 }
+```
 
 ### 2. Получить все заявки
 `GET app/tickets` →
 
-Можно искать по фильтрам:
+Получить заявку по id: `/api/tickets/{id}`
+
+#### Можно искать по фильтрам:
 Получить все завявки с нужным статусом:
-`GET app/tickets?status=<status>`` .
-какие могут быть статусы:
+`GET app/tickets?status=<status>` .
+какие могут быть статусы: `NEW, IN_PROGRESS, RESOLVED, CLOSED`
 
 
 Получить все завявки с нужным категорией:
-`GET app/tickets?category=<category>``
+`GET app/tickets?category=<category>`
 какие могут быть категории:
+```
+    TECHNICAL_PROBLEM,
+    ACCESS,
+    EQUIPMENT,
+    SOFTWARE,
+    NETWORK,
+    OTHER
+```
 
+Получить все завявки с нужным приоритетом:
+`GET app/tickets?priority=<priority>`
+какие могут быть приоритеты:
+```
+    LOW,
+    MEDIUM,
+    HIGH,
+    CRITICAL
+```
+Получить все заявки по аудитории:
+`GET app/tickets?audience=<audience>`
+
+Получить все заявки по ответственному лицу:
+`GET app/tickets?assignee=<assignee>`
+
+Найти все заявки, если в названии или описании есть нужные слова:
+`GET app/tickets?q=<q>`
+где q = искомая строка\слово
+
+
+### 3. Редактировать заявки
+
+Поменять статус: `PATCH /api/tickets/{id}/status`
+```json
+{
+  "status": "RESOLVED",
+  "changedBy": "моё"
+}
+```
+
+Поменять ответственное лицо: `PATCH /api/tickets/{id}/assignee`
+```json
+{
+  "assignee": "LOW",
+  "changedBy": "моё"
+}
+```
+
+Посмотреть историю измненей по заявке:
+`GET /api/tickets/{id}/history`
+
+### 4. Добавить комментарий
+`POST /api/tickets/{id}/comments`
+```json
+{
+  "author": "Вася",
+  "text": "моё золото"
+}
+```
+### 4. Получить комментарии по заявке
+`GET /api/tickets/{id}/comments`
