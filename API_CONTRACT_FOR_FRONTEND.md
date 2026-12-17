@@ -17,5 +17,20 @@ Request (`CreateTicketRequest`):
   "description": "Описание задачи",
   "category": "ANALYTICS",
   "priority": "HIGH",
-  "assignee": "ivanov"
+  "audience": "420",
+  "author" : "MG"
 }
+
+### 2. Получить все заявки
+`GET app/tickets` →
+
+Можно искать по фильтрам:
+Получить все завявки с нужным статусом:
+`GET app/tickets?status=<status>`` .
+какие могут быть статусы:
+
+
+Получить все завявки с нужным категорией:
+`GET app/tickets?category=<category>``
+какие могут быть категории:
+
