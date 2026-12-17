@@ -1,36 +1,112 @@
-https://nkalacev90-cloud.github.io/-3-/ для просмотра Kanbana
-
 Help Desk API
-Backend для системы заявок (help desk) на Javalin. Хранит заявки, комментарии и историю изменений в одном JSON-файле (или в памяти для тестов). Отдаёт REST API и статический фронтенд.
+Backend для системы заявок (help desk) на Javalin 6. Хранит заявки, комментарии и историю изменений в одном JSON-файле (или в памяти для тестов). Отдаёт REST API и статический фронтенд.
+
+Kanban-доска (GitHub Pages): https://nkalacev90-cloud.github.io/-3-/
+
+Оглавление
+Стек
+
+Требования
+
+Быстрый старт
+
+Переменные окружения
+
+Сборка и запуск
+
+Тесты и покрытие
+
+Конфигурация приложения
+
+Структура проекта
+
+Модели
+
+Enum-ы
+
+API
+
+Ошибки
+
+Хранилище
+
+Фронтенд
+
+Ограничения и особенности
+
+Примеры
 
 Стек
-Java, Javalin
+Java 17
 
-Jackson (jackson-datatype-jsr310 для Instant)
+Maven
+
+Javalin 6.7.0
+
+Jackson 2.18.2 (jackson-databind, jackson-datatype-jsr310 для Instant)
+
+SLF4J Simple 2.0.16
+
+JUnit 5.11.4, javalin-testtools
+
+JaCoCo 0.8.12
 
 Хранилище: data/helpdesk.json (env DATA_FILE) или in-memory
 
 Статика: src/main/resources/public
 
-Запуск
+Требования
+JDK 17+
+
+Maven 3.9+
+
+Быстрый старт
+bash
+git clone https://github.com/nkalacev90-cloud/-3-.git
+cd --3-
+mvn -q clean package
+java -jar target/helpdesk.jar
+Проверка:
+
+bash
+curl http://localhost:7070/api/health
+# {"status":"ok"}
+API: http://localhost:7070/api/...
+
+Встроенный фронтенд: http://localhost:7070/
+
+Kanban (GitHub Pages): https://nkalacev90-cloud.github.io/-3-/
+
+Ветка по умолчанию — main. Если работаете с develop: git checkout develop.
+
 Переменные окружения
 Переменная	По умолчанию	Описание
 PORT	7070	Порт HTTP-сервера
 DATA_FILE	data/helpdesk.json	Путь к JSON-файлу с данными
+Сборка и запуск
+Сборка
+bash
+mvn clean package
+Результат:
+
+target/helpdesk.jar — исполняемый fat-jar (Main-Class: ru.ithub.helpdesk.Main), собирается maven-shade-plugin.
+
+target/classes/ — классы.
+
 Запуск
 bash
-./gradlew run
-# или
-java -cp ... ru.ithub.helpdesk.Main
-Точная команда зависит от системы сборки (Gradle/Maven) — уточнить по build.gradle / pom.xml.
+java -jar target/helpdesk.jar
+Или с переопределением окружения:
 
-После старта:
+bash
+PORT=8080 DATA_FILE=/tmp/helpdesk.json java -jar target/helpdesk.jar
+Тесты и покрытие
+bash
+mvn test        # только тесты
+mvn verify      # тесты + отчёт JaCoCo
+Отчёт покрытия: target/site/jacoco/index.html.
 
-API: http://localhost:7070/api/...
-
-Фронтенд: http://localhost:7070/
-
-Health-check: GET http://localhost:7070/api/health → {"status":"ok"}
+Тестовые зависимости: junit-jupiter, javalin-testtools. Для in-memory-тестов используется AppConfig.createApp().
 
 Конфигурация приложения
 ru.ithub.helpdesk.config.AppConfig:
@@ -45,47 +121,60 @@ CORS: разрешён любой хост (anyHost()).
 
 JSON: Jackson; даты — ISO-8601 (WRITE_DATES_AS_TIMESTAMPS отключён); неизвестные поля игнорируются (FAIL_ON_UNKNOWN_PROPERTIES отключён).
 
-Структура пакетов
+Структура проекта
 text
-ru.ithub.helpdesk
-├── Main.java                 — точка входа, читает PORT и DATA_FILE
-├── config
-│   ├── AppConfig.java        — сборка Javalin, CORS, статика, регистрация контроллеров
-│   └── JsonMapperFactory.java— настройка ObjectMapper
-├── controller
-│   ├── TicketController.java — /api/tickets
-│   ├── CommentController.java— /api/tickets/{id}/comments
-│   ├── ErrorHandler.java     — маппинг исключений в HTTP-коды
-│   └── Params.java           — парсинг id и enum из query
-├── dto
-│   ├── CreateTicketRequest.java
-│   ├── ChangeStatusRequest.java
-│   ├── AssignRequest.java
-│   ├── TicketFilter.java
-│   ├── CreateCommentRequest.java
-│   └── ErrorResponse.java
-├── exception
-│   ├── ValidationException.java
-│   ├── NotFoundException.java
-│   └── InvalidStatusTransitionException.java
-├── model
-│   ├── Ticket.java
-│   ├── Status.java
-│   ├── Category.java
-│   ├── Priority.java
-│   ├── HistoryEntry.java
-│   └── Comment.java
-├── repository
-│   ├── TicketRepository.java
-│   ├── CommentRepository.java
-│   ├── HistoryRepository.java
-│   ├── file/                 — реализации поверх JSON-файла
-│   └── memory/               — in-memory реализации
-└── service
-    ├── TicketService.java
-    ├── CommentService.java
-    ├── HistoryService.java
-    └── Validators.java
+.
+├── pom.xml                     — Maven-конфигурация (Java 17, Javalin, Jackson, shade, JaCoCo)
+├── README.md                   — этот файл
+├── API_CONTRACT_FRONTEND.md    — контракт API для фронтенда (точное имя уточнить)
+├── FR and NFR                  — функциональные и нефункциональные требования
+├── User Stories                — пользовательские истории
+├── Ticket.json                 — пример заявки / фикстура
+├── index.html                  — Kanban-фронтенд (GitHub Pages)
+├── .github/workflows/          — CI (GitHub Actions)
+└── src
+    └── main
+        ├── java/ru/ithub/helpdesk
+        │   ├── Main.java
+        │   ├── config
+        │   │   ├── AppConfig.java
+        │   │   └── JsonMapperFactory.java
+        │   ├── controller
+        │   │   ├── TicketController.java
+        │   │   ├── CommentController.java
+        │   │   ├── ErrorHandler.java
+        │   │   └── Params.java
+        │   ├── dto
+        │   │   ├── CreateTicketRequest.java
+        │   │   ├── ChangeStatusRequest.java
+        │   │   ├── AssignRequest.java
+        │   │   ├── TicketFilter.java
+        │   │   ├── CreateCommentRequest.java
+        │   │   └── ErrorResponse.java
+        │   ├── exception
+        │   │   ├── ValidationException.java
+        │   │   ├── NotFoundException.java
+        │   │   └── InvalidStatusTransitionException.java
+        │   ├── model
+        │   │   ├── Ticket.java
+        │   │   ├── Status.java
+        │   │   ├── Category.java
+        │   │   ├── Priority.java
+        │   │   ├── HistoryEntry.java
+        │   │   └── Comment.java
+        │   ├── repository
+        │   │   ├── TicketRepository.java
+        │   │   ├── CommentRepository.java
+        │   │   ├── HistoryRepository.java
+        │   │   ├── file/
+        │   │   └── memory/
+        │   └── service
+        │       ├── TicketService.java
+        │       ├── CommentService.java
+        │       ├── HistoryService.java
+        │       └── Validators.java
+        └── resources
+            └── public/           — встроенный статический фронтенд
 Модели
 Ticket
 json
@@ -157,6 +246,8 @@ LOW, MEDIUM, HIGH, CRITICAL
 
 API
 Базовый URL: http://localhost:7070
+
+Полный контракт: API_CONTRACT_FRONTEND.md
 
 GET /api/health
 json
@@ -279,6 +370,28 @@ data/helpdesk.json — единый JSON-файл, путь из DATA_FILE.
 JsonFileStore читает файл при старте и сохраняет изменения.
 
 In-memory реализации используются в AppConfig.createApp() (для тестов).
+
+Фронтенд
+Kanban-доска: https://nkalacev90-cloud.github.io/-3-/ — раздаётся GitHub Pages из репозитория (index.html в корне).
+
+Встроенный фронтенд: src/main/resources/public, открывается на http://localhost:7070/.
+
+Kanban ходит на локальный бэкенд http://localhost:7070; CORS разрешён (anyHost()), но бэкенд должен быть запущен.
+
+Требования и пользовательские истории: FR and NFR, User Stories.
+
+Ограничения и особенности
+Нет пагинации в GET /api/tickets — возвращаются все заявки, фильтрация выполняется в памяти.
+
+Нет аутентификации/авторизации.
+
+author, assignee, changedBy — произвольные строки, не проверяются на существование пользователя.
+
+CLOSED — конечный статус, выйти из него нельзя.
+
+id — последовательный long, генерируется репозиторием.
+
+Хранилище — один JSON-файл; конкурентная запись сериализуется (synchronized в сервисах).
 
 Примеры
 Создать заявку
