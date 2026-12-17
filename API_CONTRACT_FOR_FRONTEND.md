@@ -2,9 +2,7 @@
 
 **Base URL:** `http://localhost:7070` (порт из env `PORT`, по умолчанию `7070`)
 
-**Формат:** `application/json`
-
-**Бэкенд:** Javalin, пакет `ru.ithub.helpdesk`
+**Бэкенд:** Javalin
 
 **Хранилище:** `data/helpdesk.json` (путь из env `DATA_FILE`)
 
@@ -15,7 +13,7 @@
 
 Request (`CreateTicketRequest`):
 
-```json
+```jso
 {
   "title": "Собрать функциональные и нефункциональные требования",
   "description": "Описание задачи",
