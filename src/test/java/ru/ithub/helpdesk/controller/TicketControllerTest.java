@@ -183,7 +183,7 @@ class TicketControllerTest {
             var response = client.patch("/api/tickets/1/assignee", assignJson);
 
             assertEquals(200, response.code());
-            assertTrue(response.body().string().contains("Alex"));
+            assertTrue(response.body().string().contains("Anna"));
         });
     }
 

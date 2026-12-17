@@ -14,6 +14,7 @@ import ru.ithub.helpdesk.exception.NotFoundException;
 import ru.ithub.helpdesk.exception.ValidationException;
 
 import ru.ithub.helpdesk.model.Category;
+import ru.ithub.helpdesk.model.Priority;
 import ru.ithub.helpdesk.model.Status;
 import ru.ithub.helpdesk.model.Ticket;
 
@@ -45,42 +46,71 @@ class TicketServiceTest {
         );
     }
 
+    private CreateTicketRequest createRequest(
+            String title,
+            String description,
+            Category category,
+            String author
+    ) {
+        return new CreateTicketRequest(
+                title,
+                description,
+                category,
+                Priority.MEDIUM,
+                "",
+                author
+        );
+    }
+
+    private TicketFilter filter(
+            Status status,
+            Category category,
+            String assignee,
+            String query
+    ) {
+        return new TicketFilter(
+                status,
+                category,
+                null,
+                null,
+                assignee,
+                query
+        );
+    }
+
     @Test
     void create_validRequest_createsTicket() {
-        CreateTicketRequest request = new CreateTicketRequest(
+        Ticket ticket = ticketService.create(createRequest(
                 "Не работает компьютер",
                 "Компьютер не включается",
                 Category.EQUIPMENT,
                 "Rostislav"
-        );
-
-        Ticket ticket = ticketService.create(request);
+        ));
 
         assertNotNull(ticket);
-        assertEquals("Не работает компьютер", ticket.title());
-        assertEquals(Status.NEW, ticket.status());
-        assertEquals(Category.EQUIPMENT, ticket.category());
-        assertEquals("Rostislav", ticket.author());
-        assertNull(ticket.assignee());
+        assertEquals("Не работает компьютер", ticket.getTitle());
+        assertEquals(Status.NEW, ticket.getStatus());
+        assertEquals(Category.EQUIPMENT, ticket.getCategory());
+        assertEquals("Rostislav", ticket.getAuthor());
+        assertNull(ticket.getAssignee());
+        assertEquals(Priority.MEDIUM, ticket.getPriority());
     }
 
     @Test
     void create_validRequest_recordsHistory() {
-        Ticket ticket = ticketService.create(
-                new CreateTicketRequest(
-                        "Проблема",
-                        "Описание",
-                        Category.SOFTWARE,
-                        "Rostislav"
-                )
-        );
+        Ticket ticket = ticketService.create(createRequest(
+                "Проблема",
+                "Описание",
+                Category.SOFTWARE,
+                "Rostislav"
+        ));
 
-        var history = historyService.list(ticket.id());
+        var history = historyService.list(ticket.getId());
 
         assertEquals(1, history.size());
-        assertEquals("status", history.get(0).field());
-        assertEquals("NEW", history.get(0).newValue());
-        assertEquals("Rostislav", history.get(0).changedBy());
+        assertEquals("status", history.get(0).getField());
+        assertEquals("NEW", history.get(0).getNewValue());
+        assertEquals("Rostislav", history.get(0).getChangedBy());
     }
 
     @Test
@@ -93,7 +123,7 @@ class TicketServiceTest {
 
     @Test
     void create_nullCategory_throwsException() {
-        CreateTicketRequest request = new CreateTicketRequest(
+        CreateTicketRequest request = createRequest(
                 "Проблема",
                 "Описание",
                 null,
@@ -108,19 +138,17 @@ class TicketServiceTest {
 
     @Test
     void getById_existingTicket_returnsTicket() {
-        Ticket created = ticketService.create(
-                new CreateTicketRequest(
-                        "Проблема",
-                        "Описание",
-                        Category.TECHNICAL_PROBLEM,
-                        "Rostislav"
-                )
-        );
+        Ticket created = ticketService.create(createRequest(
+                "Проблема",
+                "Описание",
+                Category.TECHNICAL_PROBLEM,
+                "Rostislav"
+        ));
 
-        Ticket found = ticketService.getById(created.id());
+        Ticket found = ticketService.getById(created.getId());
 
-        assertEquals(created.id(), found.id());
-        assertEquals(created.title(), found.title());
+        assertEquals(created.getId(), found.getId());
+        assertEquals(created.getTitle(), found.getTitle());
     }
 
     @Test
@@ -133,14 +161,14 @@ class TicketServiceTest {
 
     @Test
     void search_byTitle_returnsMatchingTickets() {
-        ticketService.create(new CreateTicketRequest(
+        ticketService.create(createRequest(
                 "Не работает компьютер",
                 "Описание",
                 Category.EQUIPMENT,
                 "Rostislav"
         ));
 
-        ticketService.create(new CreateTicketRequest(
+        ticketService.create(createRequest(
                 "Проблема с доступом",
                 "Описание",
                 Category.ACCESS,
@@ -148,16 +176,16 @@ class TicketServiceTest {
         ));
 
         List<Ticket> result = ticketService.search(
-                new TicketFilter(null, null, null, "компьютер")
+                filter(null, null, null, "компьютер")
         );
 
         assertEquals(1, result.size());
-        assertTrue(result.get(0).title().contains("компьютер"));
+        assertTrue(result.get(0).getTitle().contains("компьютер"));
     }
 
     @Test
     void search_byStatusAndCategory_returnsMatchingTickets() {
-        Ticket first = ticketService.create(new CreateTicketRequest(
+        Ticket first = ticketService.create(createRequest(
                 "Первая заявка",
                 "Описание",
                 Category.SOFTWARE,
@@ -165,11 +193,11 @@ class TicketServiceTest {
         ));
 
         ticketService.changeStatus(
-                first.id(),
+                first.getId(),
                 new ChangeStatusRequest(Status.IN_PROGRESS, "Admin")
         );
 
-        ticketService.create(new CreateTicketRequest(
+        ticketService.create(createRequest(
                 "Вторая заявка",
                 "Описание",
                 Category.EQUIPMENT,
@@ -177,75 +205,64 @@ class TicketServiceTest {
         ));
 
         List<Ticket> result = ticketService.search(
-                new TicketFilter(
-                        Status.IN_PROGRESS,
-                        Category.SOFTWARE,
-                        null,
-                        null
-                )
+                filter(Status.IN_PROGRESS, Category.SOFTWARE, null, null)
         );
 
         assertEquals(1, result.size());
-        assertEquals(first.id(), result.get(0).id());
+        assertEquals(first.getId(), result.get(0).getId());
     }
 
     @Test
     void changeStatus_validTransition_updatesStatus() {
-        Ticket ticket = ticketService.create(
-                new CreateTicketRequest(
-                        "Проблема",
-                        "Описание",
-                        Category.SOFTWARE,
-                        "Rostislav"
-                )
-        );
+        Ticket ticket = ticketService.create(createRequest(
+                "Проблема",
+                "Описание",
+                Category.SOFTWARE,
+                "Rostislav"
+        ));
 
         Ticket updated = ticketService.changeStatus(
-                ticket.id(),
+                ticket.getId(),
                 new ChangeStatusRequest(Status.IN_PROGRESS, "Admin")
         );
 
-        assertEquals(Status.IN_PROGRESS, updated.status());
+        assertEquals(Status.IN_PROGRESS, updated.getStatus());
     }
 
     @Test
     void changeStatus_validTransition_recordsHistory() {
-        Ticket ticket = ticketService.create(
-                new CreateTicketRequest(
-                        "Проблема",
-                        "Описание",
-                        Category.SOFTWARE,
-                        "Rostislav"
-                )
-        );
+        Ticket ticket = ticketService.create(createRequest(
+                "Проблема",
+                "Описание",
+                Category.SOFTWARE,
+                "Rostislav"
+        ));
 
         ticketService.changeStatus(
-                ticket.id(),
+                ticket.getId(),
                 new ChangeStatusRequest(Status.IN_PROGRESS, "Admin")
         );
 
-        var history = historyService.list(ticket.id());
+        var history = historyService.list(ticket.getId());
 
         assertEquals(2, history.size());
-        assertEquals("NEW", history.get(1).oldValue());
-        assertEquals("IN_PROGRESS", history.get(1).newValue());
+        assertEquals("NEW", history.get(1).getOldValue());
+        assertEquals("IN_PROGRESS", history.get(1).getNewValue());
     }
 
     @Test
     void changeStatus_invalidTransition_throwsException() {
-        Ticket ticket = ticketService.create(
-                new CreateTicketRequest(
-                        "Проблема",
-                        "Описание",
-                        Category.SOFTWARE,
-                        "Rostislav"
-                )
-        );
+        Ticket ticket = ticketService.create(createRequest(
+                "Проблема",
+                "Описание",
+                Category.SOFTWARE,
+                "Rostislav"
+        ));
 
         assertThrows(
                 InvalidStatusTransitionException.class,
                 () -> ticketService.changeStatus(
-                        ticket.id(),
+                        ticket.getId(),
                         new ChangeStatusRequest(Status.RESOLVED, "Admin")
                 )
         );
@@ -253,45 +270,41 @@ class TicketServiceTest {
 
     @Test
     void assign_validRequest_updatesAssignee() {
-        Ticket ticket = ticketService.create(
-                new CreateTicketRequest(
-                        "Проблема",
-                        "Описание",
-                        Category.SOFTWARE,
-                        "Rostislav"
-                )
-        );
+        Ticket ticket = ticketService.create(createRequest(
+                "Проблема",
+                "Описание",
+                Category.SOFTWARE,
+                "Rostislav"
+        ));
 
         Ticket updated = ticketService.assign(
-                ticket.id(),
+                ticket.getId(),
                 new AssignRequest("Kolya", "Admin")
         );
 
-        assertEquals("Kolya", updated.assignee());
+        assertEquals("Kolya", updated.getAssignee());
     }
 
     @Test
     void assign_sameAssignee_doesNotAddHistory() {
-        Ticket ticket = ticketService.create(
-                new CreateTicketRequest(
-                        "Проблема",
-                        "Описание",
-                        Category.SOFTWARE,
-                        "Rostislav"
-                )
-        );
+        Ticket ticket = ticketService.create(createRequest(
+                "Проблема",
+                "Описание",
+                Category.SOFTWARE,
+                "Rostislav"
+        ));
 
         ticketService.assign(
-                ticket.id(),
+                ticket.getId(),
                 new AssignRequest("Kolya", "Admin")
         );
 
         ticketService.assign(
-                ticket.id(),
+                ticket.getId(),
                 new AssignRequest("Kolya", "Admin")
         );
 
-        var history = historyService.list(ticket.id());
+        var history = historyService.list(ticket.getId());
 
         assertEquals(2, history.size());
     }
@@ -312,10 +325,9 @@ class TicketServiceTest {
         );
     }
 
-
     @Test
     void search_byTitleIgnoringCase_returnsMatchingTicket() {
-        ticketService.create(new CreateTicketRequest(
+        ticketService.create(createRequest(
                 "Проблема с компьютером",
                 "Описание",
                 Category.EQUIPMENT,
@@ -323,7 +335,7 @@ class TicketServiceTest {
         ));
 
         List<Ticket> result = ticketService.search(
-                new TicketFilter(null, null, null, "КОМПЬЮТЕРОМ")
+                filter(null, null, null, "КОМПЬЮТЕРОМ")
         );
 
         assertEquals(1, result.size());
@@ -331,7 +343,7 @@ class TicketServiceTest {
 
     @Test
     void search_byDescription_returnsMatchingTicket() {
-        ticketService.create(new CreateTicketRequest(
+        ticketService.create(createRequest(
                 "Проблема",
                 "Не работает клавиатура",
                 Category.EQUIPMENT,
@@ -339,16 +351,16 @@ class TicketServiceTest {
         ));
 
         List<Ticket> result = ticketService.search(
-                new TicketFilter(null, null, null, "клавиатура")
+                filter(null, null, null, "клавиатура")
         );
 
         assertEquals(1, result.size());
-        assertEquals("Проблема", result.get(0).title());
+        assertEquals("Проблема", result.get(0).getTitle());
     }
 
     @Test
     void search_byAssignee_returnsMatchingTicket() {
-        Ticket ticket = ticketService.create(new CreateTicketRequest(
+        Ticket ticket = ticketService.create(createRequest(
                 "Проблема",
                 "Описание",
                 Category.SOFTWARE,
@@ -356,21 +368,21 @@ class TicketServiceTest {
         ));
 
         ticketService.assign(
-                ticket.id(),
+                ticket.getId(),
                 new AssignRequest("Kolya", "Admin")
         );
 
         List<Ticket> result = ticketService.search(
-                new TicketFilter(null, null, "Kolya", null)
+                filter(null, null, "Kolya", null)
         );
 
         assertEquals(1, result.size());
-        assertEquals("Kolya", result.get(0).assignee());
+        assertEquals("Kolya", result.get(0).getAssignee());
     }
 
     @Test
     void search_withoutMatches_returnsEmptyList() {
-        ticketService.create(new CreateTicketRequest(
+        ticketService.create(createRequest(
                 "Проблема",
                 "Описание",
                 Category.SOFTWARE,
@@ -378,7 +390,7 @@ class TicketServiceTest {
         ));
 
         List<Ticket> result = ticketService.search(
-                new TicketFilter(null, null, null, "несуществующий запрос")
+                filter(null, null, null, "несуществующий запрос")
         );
 
         assertTrue(result.isEmpty());
@@ -386,14 +398,14 @@ class TicketServiceTest {
 
     @Test
     void search_withEmptyQuery_returnsAllTickets() {
-        ticketService.create(new CreateTicketRequest(
+        ticketService.create(createRequest(
                 "Первая заявка",
                 "Описание 1",
                 Category.SOFTWARE,
                 "Rostislav"
         ));
 
-        ticketService.create(new CreateTicketRequest(
+        ticketService.create(createRequest(
                 "Вторая заявка",
                 "Описание 2",
                 Category.EQUIPMENT,
@@ -401,7 +413,7 @@ class TicketServiceTest {
         ));
 
         List<Ticket> result = ticketService.search(
-                new TicketFilter(null, null, null, "")
+                filter(null, null, null, "")
         );
 
         assertEquals(2, result.size());
@@ -411,14 +423,14 @@ class TicketServiceTest {
     void create_titleWithMaxLength_succeeds() {
         String title = "A".repeat(200);
 
-        Ticket ticket = ticketService.create(new CreateTicketRequest(
+        Ticket ticket = ticketService.create(createRequest(
                 title,
                 "Описание",
                 Category.SOFTWARE,
                 "Rostislav"
         ));
 
-        assertEquals(200, ticket.title().length());
+        assertEquals(200, ticket.getTitle().length());
     }
 
     @Test
@@ -426,7 +438,7 @@ class TicketServiceTest {
         String title = "A".repeat(201);
 
         assertThrows(ValidationException.class, () ->
-                ticketService.create(new CreateTicketRequest(
+                ticketService.create(createRequest(
                         title,
                         "Описание",
                         Category.SOFTWARE,
@@ -439,14 +451,14 @@ class TicketServiceTest {
     void create_authorWithMaxLength_succeeds() {
         String author = "A".repeat(100);
 
-        Ticket ticket = ticketService.create(new CreateTicketRequest(
+        Ticket ticket = ticketService.create(createRequest(
                 "Проблема",
                 "Описание",
                 Category.SOFTWARE,
                 author
         ));
 
-        assertEquals(100, ticket.author().length());
+        assertEquals(100, ticket.getAuthor().length());
     }
 
     @Test
@@ -454,7 +466,7 @@ class TicketServiceTest {
         String author = "A".repeat(101);
 
         assertThrows(ValidationException.class, () ->
-                ticketService.create(new CreateTicketRequest(
+                ticketService.create(createRequest(
                         "Проблема",
                         "Описание",
                         Category.SOFTWARE,
@@ -462,5 +474,4 @@ class TicketServiceTest {
                 ))
         );
     }
-
 }

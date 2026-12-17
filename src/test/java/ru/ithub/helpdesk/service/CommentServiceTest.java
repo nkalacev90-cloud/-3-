@@ -1,14 +1,17 @@
 
+
 package ru.ithub.helpdesk.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import ru.ithub.helpdesk.dto.CreateCommentRequest;
 import ru.ithub.helpdesk.dto.CreateTicketRequest;
 import ru.ithub.helpdesk.exception.NotFoundException;
 import ru.ithub.helpdesk.exception.ValidationException;
 import ru.ithub.helpdesk.model.Category;
 import ru.ithub.helpdesk.model.Comment;
+import ru.ithub.helpdesk.model.Priority;
 import ru.ithub.helpdesk.repository.memory.InMemoryCommentRepository;
 import ru.ithub.helpdesk.repository.memory.InMemoryHistoryRepository;
 import ru.ithub.helpdesk.repository.memory.InMemoryTicketRepository;
@@ -38,6 +41,8 @@ class CommentServiceTest {
                 "Проблема с компьютером",
                 "Компьютер не включается",
                 Category.TECHNICAL_PROBLEM,
+                Priority.MEDIUM,
+                "",
                 "Rostislav"
         ));
     }
@@ -48,11 +53,11 @@ class CommentServiceTest {
                 new CreateCommentRequest("Kolya", "Проблема решена"));
 
         assertNotNull(comment);
-        assertEquals(1, comment.id());
-        assertEquals(1, comment.ticketId());
-        assertEquals("Kolya", comment.author());
-        assertEquals("Проблема решена", comment.text());
-        assertNotNull(comment.createdAt());
+        assertEquals(1, comment.getId());
+        assertEquals(1, comment.getTicketId());
+        assertEquals("Kolya", comment.getAuthor());
+        assertEquals("Проблема решена", comment.getText());
+        assertNotNull(comment.getCreatedAt());
     }
 
     @Test
@@ -60,8 +65,8 @@ class CommentServiceTest {
         Comment comment = commentService.add(1,
                 new CreateCommentRequest("  Kolya  ", "  Всё работает  "));
 
-        assertEquals("Kolya", comment.author());
-        assertEquals("Всё работает", comment.text());
+        assertEquals("Kolya", comment.getAuthor());
+        assertEquals("Всё работает", comment.getText());
     }
 
     @Test
@@ -134,8 +139,8 @@ class CommentServiceTest {
         List<Comment> comments = commentService.list(1);
 
         assertEquals(2, comments.size());
-        assertEquals("Первый комментарий", comments.get(0).text());
-        assertEquals("Второй комментарий", comments.get(1).text());
+        assertEquals("Первый комментарий", comments.get(0).getText());
+        assertEquals("Второй комментарий", comments.get(1).getText());
     }
 
     @Test
