@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Help Desk API — Презентация</title>
-<meta name="claude:search" content="Презентация учебного проекта Help Desk API: REST-бэкенд системы заявок на Javalin с Kanban-доской. 12 слайдов с навигацией: задача, архитектура, модели, жизненный цикл заявки, эндпоинты, ошибки, сборка. Светлая и тёмная темы.">
+<meta name="claude:search" content="Презентация учебного проекта Help Desk API: REST-бэкенд системы заявок на Javalin с Kanban-доской и фронтендом на HTML, CSS, JavaScript. 15 слайдов с навигацией: задача, архитектура, модели, жизненный цикл заявки, эндпоинты, ошибки, сборка, фронтенд (HTML/CSS/JS), связка с бэкендом. Светлая и тёмная темы.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -136,7 +136,7 @@ button:focus-visible{outline:3px solid var(--new);outline-offset:2px}
 
 <section class="slide active title">
  <h1>Help Desk API</h1>
- <div class="sub">Бэкенд для системы заявок на Javalin</div>
+ <div class="sub">Бэкенд для системы заявок на Javalin и фронтенд на HTML, CSS, JavaScript</div>
  <div class="meta">
  <div>Репозиторий: <code>nkalacev90-cloud/-3-</code></div>
  <div>Kanban-доска: <a href="https://nkalacev90-cloud.github.io/-3-/" target="_blank" rel="noopener">nkalacev90-cloud.github.io/-3-/</a></div>
@@ -172,7 +172,7 @@ button:focus-visible{outline:3px solid var(--new);outline-offset:2px}
  <li>Валидация и единый формат ошибок.</li>
  <li>Правила переходов статусов (allowedStatuses).</li>
  <li>CORS и статический фронтенд на /.</li>
- <li>Тесты: JUnit 5 + javalin-testtools, покрытие JaCoCo.</li>
+ <li>Фронтенд: экран входа, панели пользователя и администратора, модальное окно заявки.</li>
  <li>Сборка: Maven, fat-jar target/helpdesk.jar.</li>
  </ul>
 </section>
@@ -281,6 +281,61 @@ button:focus-visible{outline:3px solid var(--new);outline-offset:2px}
 
 
 <section class="slide">
+ <h2>Фронтенд: HTML и CSS</h2>
+ <div class="grid g2">
+ <div class="card">
+ <h3>HTML</h3>
+ <ul>
+ <li>Экран входа с переключателем ролей: <code>Пользователь</code> / <code>Администратор</code>.</li>
+ <li>Панель пользователя: вкладки «Создать заявку» и «Список заявок».</li>
+ <li>Форма заявки: тема, описание, приоритет, категория, аудитория.</li>
+ <li>Панель администратора: тулбар фильтров и поиск.</li>
+ <li>Модальное окно заявки: статус, исполнитель, комментарии, история.</li>
+ </ul>
+ </div>
+ <div class="card">
+ <h3>CSS</h3>
+ <ul>
+ <li>Строгий корпоративный стиль: серый фон <code>#f4f5f7</code>, белые карточки, радиусы <code>6–8px</code>.</li>
+ <li>Единая система кнопок: <code>.btn-primary</code>, <code>.btn-secondary</code>, <code>.btn-ghost</code>.</li>
+ <li>Сетка формы <code>.field-row</code> на CSS Grid (3 колонки).</li>
+ <li>Модалка: <code>position: fixed</code>, <code>max-height: 90vh</code>, скролл.</li>
+ <li>Адаптивность: медиа-запросы до 720px и 480px.</li>
+ </ul>
+ </div>
+ </div>
+</section>
+
+
+<section class="slide">
+ <h2>Фронтенд: JavaScript</h2>
+ <ul>
+ <li>Обёртка <code>apiRequest()</code> над <code>fetch</code>: отправка JSON, чтение ошибок из поля <code>message</code>.</li>
+ <li>Функции работы с API: <code>searchTickets</code>, <code>createTicket</code>, <code>changeTicketStatus</code>, <code>assignTicket</code>, <code>getComments</code>, <code>addComment</code>, <code>getHistory</code>.</li>
+ <li>Вход: переключение ролей, показ/скрытие поля пароля, проверка пароля администратора.</li>
+ <li>Рендер списков <code>renderUserTasks()</code> / <code>renderAdminTasks()</code>.</li>
+ <li>Фильтрация и поиск на клиенте: статус, категория, приоритет, аудитория, текст, исполнитель.</li>
+ <li>Преобразование русских названий в enum-значения (<code>UPPER_CASE</code>) и обратно.</li>
+ <li>Модальное окно: параллельная загрузка через <code>Promise.all</code> (ticket + comments + history).</li>
+ <li>Ограничение ввода: <code>onlyDigits()</code> для поля аудитории.</li>
+ </ul>
+</section>
+
+
+<section class="slide">
+ <h2>Связка Frontend ↔ Backend</h2>
+ <ul class="api">
+ <li><span class="m POST">POST</span><code>/api/tickets</code><span class="d">создание заявки из формы</span></li>
+ <li><span class="m GET">GET</span><code>/api/tickets</code><span class="d">загрузка списка при входе</span></li>
+ <li><span class="m PATCH">PATCH</span><code>/api/tickets/{id}/status</code><span class="d">кнопка «Применить» в модалке</span></li>
+ <li><span class="m PATCH">PATCH</span><code>/api/tickets/{id}/assignee</code><span class="d">кнопка «Назначить»</span></li>
+ <li><span class="m POST">POST</span><code>/api/tickets/{id}/comments</code><span class="d">кнопка «Отправить»</span></li>
+ </ul>
+ <p class="muted" style="margin-top:14px">CORS: <code>rule.anyHost()</code> в <code>AppConfig</code>. Ошибки API показываются в <code>#messageBox</code> и <code>#modalMessage</code>.</p>
+</section>
+
+
+<section class="slide">
  <h2>Сборка, тесты, запуск</h2>
  <pre><code>mvn clean package
 java -jar target/helpdesk.jar</code></pre>
@@ -326,6 +381,7 @@ java -jar target/helpdesk.jar</code></pre>
  <ul>
  <li>REST API, валидация, история, комментарии, Kanban-фронтенд.</li>
  <li>Единый контракт Frontend ↔ Backend.</li>
+ <li>Фронтенд на HTML, CSS, JS: вход по ролям, форма, список, фильтры, модалка.</li>
  </ul>
  </div>
  <div class="card"><h3>Возможные улучшения</h3>
@@ -347,7 +403,7 @@ java -jar target/helpdesk.jar</code></pre>
 <div class="nav">
  <button id="prev" disabled>← Назад</button>
  <div class="bar"><i id="bar"></i></div>
- <span class="counter" id="counter">1 / 12</span>
+ <span class="counter" id="counter">1 / 15</span>
  <button id="next">Вперёд →</button>
 </div>
 
