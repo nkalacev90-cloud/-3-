@@ -9,26 +9,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#e9edf3; --slide:#ffffff; --ink:#14213d; --muted:#5b6678; --line:#dbe1ea; --soft:#f3f6fa;
-  --new:#2563eb; --prog:#d97706; --done:#059669; --closed:#64748b;
-  --new-bg:#e3ecff; --prog-bg:#fdf0da; --done-bg:#dcf5ea; --closed-bg:#e8ecf1;
-  --code:#14213d; --code-ink:#dbe6ff; --btn:#14213d; --btn-ink:#ffffff;
-  --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --bg:#e9edf3; --slide:#ffffff; --ink:#14213d; --muted:#5b6678; --line:#dbe1ea; --soft:#f3f6fa;
+ --new:#2563eb; --prog:#d97706; --done:#059669; --closed:#64748b;
+ --new-bg:#e3ecff; --prog-bg:#fdf0da; --done-bg:#dcf5ea; --closed-bg:#e8ecf1;
+ --code:#14213d; --code-ink:#dbe6ff; --btn:#14213d; --btn-ink:#ffffff;
+ --sans:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0b1120; --slide:#131c31; --ink:#eaf0fb; --muted:#97a3b8; --line:#26324d; --soft:#1a2540;
-    --new:#6b9bff; --prog:#f5a83b; --done:#34d399; --closed:#94a3b8;
-    --new-bg:#1b2b55; --prog-bg:#3a2c12; --done-bg:#10382c; --closed-bg:#222d45;
-    --code:#0a1020; --code-ink:#cfdcf5; --btn:#eaf0fb; --btn-ink:#0b1120;
-  }
+ :root:not([data-theme="light"]){
+ --bg:#0b1120; --slide:#131c31; --ink:#eaf0fb; --muted:#97a3b8; --line:#26324d; --soft:#1a2540;
+ --new:#6b9bff; --prog:#f5a83b; --done:#34d399; --closed:#94a3b8;
+ --new-bg:#1b2b55; --prog-bg:#3a2c12; --done-bg:#10382c; --closed-bg:#222d45;
+ --code:#0a1020; --code-ink:#cfdcf5; --btn:#eaf0fb; --btn-ink:#0b1120;
+ }
 }
 :root[data-theme="dark"]{
-  --bg:#0b1120; --slide:#131c31; --ink:#eaf0fb; --muted:#97a3b8; --line:#26324d; --soft:#1a2540;
-  --new:#6b9bff; --prog:#f5a83b; --done:#34d399; --closed:#94a3b8;
-  --new-bg:#1b2b55; --prog-bg:#3a2c12; --done-bg:#10382c; --closed-bg:#222d45;
-  --code:#0a1020; --code-ink:#cfdcf5; --btn:#eaf0fb; --btn-ink:#0b1120;
+ --bg:#0b1120; --slide:#131c31; --ink:#eaf0fb; --muted:#97a3b8; --line:#26324d; --soft:#1a2540;
+ --new:#6b9bff; --prog:#f5a83b; --done:#34d399; --closed:#94a3b8;
+ --new-bg:#1b2b55; --prog-bg:#3a2c12; --done-bg:#10382c; --closed-bg:#222d45;
+ --code:#0a1020; --code-ink:#cfdcf5; --btn:#eaf0fb; --btn-ink:#0b1120;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans)}
@@ -37,11 +37,11 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:16px}
 .deck{width:min(1040px,100%)}
 .slide{display:none;position:relative;background:var(--slide);border:1px solid var(--line);border-radius:20px;
-  min-height:min(580px,calc(100dvh - 130px));padding:48px 56px 40px;overflow:hidden;
-  box-shadow:0 24px 60px -30px rgba(20,33,61,.35)}
+ min-height:min(580px,calc(100dvh - 130px));padding:48px 56px 40px;overflow:hidden;
+ box-shadow:0 24px 60px -30px rgba(20,33,61,.35)}
 .slide.active{display:flex;flex-direction:column}
 .slide::before{content:"";position:absolute;left:0;top:0;right:0;height:6px;
-  background:linear-gradient(90deg,var(--new) 0 25%,var(--prog) 25% 50%,var(--done) 50% 75%,var(--closed) 75% 100%)}
+ background:linear-gradient(90deg,var(--new) 0 25%,var(--prog) 25% 50%,var(--done) 50% 75%,var(--closed) 75% 100%)}
 h1{font-size:clamp(34px,6vw,60px);line-height:1.05;letter-spacing:-.025em;font-weight:800;margin:0}
 h2{font-size:clamp(26px,3.6vw,36px);letter-spacing:-.02em;font-weight:800;margin:0 0 24px}
 p{font-size:17px;line-height:1.6;margin:0 0 12px}
@@ -63,6 +63,7 @@ pre code{background:none;border:0;padding:0;font-size:inherit}
 .DONE{background:var(--done-bg);color:var(--done)} .CLOSED{background:var(--closed-bg);color:var(--closed)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 
+
 /* title */
 .title{justify-content:center}
 .title .sub{font-size:20px;color:var(--muted);margin:14px 0 28px;max-width:34ch}
@@ -73,6 +74,7 @@ pre code{background:none;border:0;padding:0;font-size:inherit}
 .col b{font-family:var(--mono);font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;justify-self:start}
 .col i{display:block;height:24px;border-radius:6px;background:var(--slide);border:1px solid var(--line)}
 .col i:nth-of-type(2){height:34px}
+
 
 /* grids */
 .grid{display:grid;gap:12px}
@@ -86,10 +88,12 @@ pre code{background:none;border:0;padding:0;font-size:inherit}
 .flow>span{align-self:center;color:var(--muted);font-size:18px}
 .flow .hl{background:var(--new-bg);border-color:transparent;color:var(--new)}
 
+
 /* lifecycle */
 .life{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
 .life .card{display:grid;gap:12px;align-content:start}
 .life .lbl{font-size:13px;color:var(--muted)}
+
 
 /* api rows */
 .api li{display:grid;grid-template-columns:70px auto 1fr;gap:14px;align-items:center;padding:11px 0}
@@ -99,10 +103,12 @@ pre code{background:none;border:0;padding:0;font-size:inherit}
 .api code{background:none;border:0;padding:0;font-size:14px}
 .api span.d{font-size:15px;color:var(--muted)}
 
+
 table{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:16px}
 th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--muted);font-weight:600}
 .http{font-family:var(--mono);font-weight:500}
+
 
 /* nav */
 .nav{display:flex;align-items:center;gap:14px;width:min(1040px,100%)}
@@ -113,219 +119,260 @@ button{font:600 15px var(--sans);background:var(--btn);color:var(--btn-ink);bord
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible{outline:3px solid var(--new);outline-offset:2px}
 @media (max-width:720px){
-  .slide{padding:34px 22px 26px}
-  .two{columns:1} .g2,.g3,.life{grid-template-columns:1fr}
-  .board{grid-template-columns:repeat(2,1fr)}
-  .flow{flex-direction:column} .flow>span{transform:rotate(90deg)}
-  .api li{grid-template-columns:60px 1fr} .api span.d{grid-column:1/-1}
+ .slide{padding:34px 22px 26px}
+ .two{columns:1} .g2,.g3,.life{grid-template-columns:1fr}
+ .board{grid-template-columns:repeat(2,1fr)}
+ .flow{flex-direction:column} .flow>span{transform:rotate(90deg)}
+ .api li{grid-template-columns:60px 1fr} .api span.d{grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
 </style>
 </head>
 <body>
 
+
 <main class="deck">
 
+
 <section class="slide active title">
-  <h1>Help Desk API</h1>
-  <div class="sub">Бэкенд для системы заявок на Javalin</div>
-  <div class="meta">
-    <div>Репозиторий: <code>nkalacev90-cloud/-3-</code></div>
-    <div>Kanban-доска: <a href="https://nkalacev90-cloud.github.io/-3-/" target="_blank" rel="noopener">nkalacev90-cloud.github.io/-3-/</a></div>
-  </div>
-  <div class="board" aria-hidden="true">
-    <div class="col"><b class="NEW">NEW</b><i></i><i></i></div>
-    <div class="col"><b class="PROG">IN_PROGRESS</b><i></i></div>
-    <div class="col"><b class="DONE">RESOLVED</b><i></i><i></i></div>
-    <div class="col"><b class="CLOSED">CLOSED</b><i></i></div>
-  </div>
+ <h1>Help Desk API</h1>
+ <div class="sub">Бэкенд для системы заявок на Javalin</div>
+ <div class="meta">
+ <div>Репозиторий: <code>nkalacev90-cloud/-3-</code></div>
+ <div>Kanban-доска: <a href="https://nkalacev90-cloud.github.io/-3-/" target="_blank" rel="noopener">nkalacev90-cloud.github.io/-3-/</a></div>
+ </div>
+ <div class="board" aria-hidden="true">
+ <div class="col"><b class="NEW">NEW</b><i></i><i></i></div>
+ <div class="col"><b class="PROG">IN_PROGRESS</b><i></i></div>
+ <div class="col"><b class="DONE">RESOLVED</b><i></i><i></i></div>
+ <div class="col"><b class="CLOSED">CLOSED</b><i></i></div>
+ </div>
 </section>
 
-<section class="slide">
-  <h2>Задача</h2>
-  <ul>
-    <li>Система заявок (help desk) с Kanban-доской.</li>
-    <li>Заявка: категория, приоритет, аудитория, автор.</li>
-    <li>Назначение исполнителя, смена статуса, комментарии.</li>
-    <li>История изменений по каждой заявке.</li>
-    <li>Фронтенд — JavaScript, HTML и CSS.</li>
-    <li>Бэкенд — REST API на Javalin, хранение в JSON-файле.</li>
-  </ul>
-</section>
 
 <section class="slide">
-  <h2>Что сделано</h2>
-  <ul class="two">
-    <li>REST API на Javalin 6 (Java 17).</li>
-    <li>Модели: Ticket, Comment, HistoryEntry, enum-ы Status / Category / Priority.</li>
-    <li>Хранилище: data/helpdesk.json + in-memory для тестов.</li>
-    <li>Валидация и единый формат ошибок.</li>
-    <li>Правила переходов статусов (allowedStatuses).</li>
-    <li>CORS и статический фронтенд на /.</li>
-    <li>Тесты: JUnit 5 + javalin-testtools, покрытие JaCoCo.</li>
-    <li>Сборка: Maven, fat-jar target/helpdesk.jar.</li>
-  </ul>
+ <h2>Задача</h2>
+ <ul>
+ <li>Система заявок (help desk) с Kanban-доской.</li>
+ <li>Заявка: категория, приоритет, аудитория, автор.</li>
+ <li>Назначение исполнителя, смена статуса, комментарии.</li>
+ <li>История изменений по каждой заявке.</li>
+ <li>Фронтенд — JavaScript, HTML и CSS.</li>
+ <li>Бэкенд — REST API на Javalin, хранение в JSON-файле.</li>
+ </ul>
 </section>
 
-<section class="slide">
-  <h2>Архитектура</h2>
-  <div class="flow">
-    <div>Frontend<br><span class="muted">HTML, JavaScript, CSS</span></div><span>›</span>
-    <div class="hl">Javalin REST API<br><span class="muted">HTTP / JSON</span></div><span>›</span>
-    <div>Controller</div><span>›</span>
-    <div>Service</div><span>›</span>
-    <div>Repository<br><span class="muted">JSON-файл / memory</span></div>
-  </div>
-  <div class="grid g3">
-    <div class="card"><h3>controller</h3><p>Маршруты, парсинг параметров. ErrorHandler собирает ошибки в один формат.</p></div>
-    <div class="card"><h3>service</h3><p>Валидация, бизнес-правила, история изменений.</p></div>
-    <div class="card"><h3>repository</h3><p>Хранение: файловое и in-memory.</p></div>
-    <div class="card"><h3>model / dto</h3><p>Данные и запросы.</p></div>
-    <div class="card"><h3>config</h3><p>Сборка приложения, Jackson, CORS.</p></div>
-  </div>
-</section>
 
 <section class="slide">
-  <h2>Модели и enum-ы</h2>
-  <div class="grid g2">
-    <div class="card"><h3>Ticket</h3><p>id, title, description, category, priority, audience, status, author, assignee, createdAt, updatedAt, allowedStatuses</p></div>
-    <div class="card"><h3>HistoryEntry</h3><p>field (status / assignee), oldValue, newValue, changedBy, changedAt</p></div>
-    <div class="card"><h3>Comment</h3><p>author, text, createdAt</p></div>
-    <div class="card"><h3>Status</h3><div class="chips"><span class="chip NEW">NEW</span><span class="chip PROG">IN_PROGRESS</span><span class="chip DONE">RESOLVED</span><span class="chip CLOSED">CLOSED</span></div></div>
-    <div class="card"><h3>Category</h3><p>TECHNICAL_PROBLEM, ACCESS, EQUIPMENT, SOFTWARE, NETWORK, OTHER</p></div>
-    <div class="card"><h3>Priority</h3><p>LOW, MEDIUM, HIGH, CRITICAL</p></div>
-  </div>
+ <h2>Что сделано</h2>
+ <ul class="two">
+ <li>REST API на Javalin 6 (Java 17).</li>
+ <li>Модели: Ticket, Comment, HistoryEntry, enum-ы Status / Category / Priority.</li>
+ <li>Хранилище: data/helpdesk.json + in-memory для тестов.</li>
+ <li>Валидация и единый формат ошибок.</li>
+ <li>Правила переходов статусов (allowedStatuses).</li>
+ <li>CORS и статический фронтенд на /.</li>
+ <li>Тесты: JUnit 5 + javalin-testtools, покрытие JaCoCo.</li>
+ <li>Сборка: Maven, fat-jar target/helpdesk.jar.</li>
+ </ul>
 </section>
 
-<section class="slide">
-  <h2>Жизненный цикл заявки</h2>
-  <div class="life">
-    <div class="card"><span class="chip NEW">NEW</span><div class="lbl">можно перевести в</div><div class="chips"><span class="chip PROG">IN_PROGRESS</span><span class="chip CLOSED">CLOSED</span></div></div>
-    <div class="card"><span class="chip PROG">IN_PROGRESS</span><div class="lbl">можно перевести в</div><div class="chips"><span class="chip DONE">RESOLVED</span><span class="chip NEW">NEW</span></div></div>
-    <div class="card"><span class="chip DONE">RESOLVED</span><div class="lbl">можно перевести в</div><div class="chips"><span class="chip CLOSED">CLOSED</span><span class="chip PROG">IN_PROGRESS</span></div></div>
-    <div class="card"><span class="chip CLOSED">CLOSED</span><div class="lbl">конечный статус</div><div class="muted">переходов нет</div></div>
-  </div>
-  <ul>
-    <li>allowedStatuses в ответе Ticket говорит фронтенду, куда можно перевести заявку.</li>
-    <li>Недопустимый переход → 409 Conflict.</li>
-  </ul>
-</section>
 
 <section class="slide">
-  <h2>API: заявки</h2>
-  <ul class="api">
-    <li><span class="m POST">POST</span><code>/api/tickets</code><span class="d">создать заявку</span></li>
-    <li><span class="m GET">GET</span><code>/api/tickets</code><span class="d">список всех заявок</span></li>
-    <li><span class="m GET">GET</span><code>/api/tickets/{id}</code><span class="d">заявка по id</span></li>
-    <li><span class="m PATCH">PATCH</span><code>/api/tickets/{id}/status</code><span class="d">сменить статус</span></li>
-    <li><span class="m PATCH">PATCH</span><code>/api/tickets/{id}/assignee</code><span class="d">назначить исполнителя</span></li>
-    <li><span class="m GET">GET</span><code>/api/tickets/{id}/history</code><span class="d">история изменений</span></li>
-  </ul>
-  <p class="muted" style="margin-top:14px">Фильтры GET /api/tickets: status, category, priority, audience, assignee, q.</p>
+ <h2>Архитектура</h2>
+ <div class="flow">
+ <div>Frontend<br><span class="muted">HTML, JavaScript, CSS</span></div><span>›</span>
+ <div class="hl">Javalin REST API<br><span class="muted">HTTP / JSON</span></div><span>›</span>
+ <div>Controller</div><span>›</span>
+ <div>Service</div><span>›</span>
+ <div>Repository<br><span class="muted">JSON-файл / memory</span></div>
+ </div>
+ <div class="grid g3">
+ <div class="card"><h3>controller</h3><p>Маршруты, парсинг параметров. ErrorHandler собирает ошибки в один формат.</p></div>
+ <div class="card"><h3>service</h3><p>Валидация, бизнес-правила, история изменений.</p></div>
+ <div class="card"><h3>repository</h3><p>Хранение: файловое и in-memory.</p></div>
+ <div class="card"><h3>model / dto</h3><p>Данные и запросы.</p></div>
+ <div class="card"><h3>config</h3><p>Сборка приложения, Jackson, CORS.</p></div>
+ </div>
 </section>
 
-<section class="slide">
-  <h2>API: комментарии и health</h2>
-  <ul class="api">
-    <li><span class="m GET">GET</span><code>/api/health</code><span class="d"><code>{"status":"ok"}</code></span></li>
-    <li><span class="m POST">POST</span><code>/api/tickets/{id}/comments</code><span class="d">добавить комментарий</span></li>
-    <li><span class="m GET">GET</span><code>/api/tickets/{id}/comments</code><span class="d">список комментариев</span></li>
-  </ul>
-  <p class="muted" style="margin-top:14px">Ограничения: author ≤ 100, text ≤ 2000; заявка должна существовать, иначе 404.</p>
-</section>
 
 <section class="slide">
-  <h2>Валидация и ошибки</h2>
-  <p>Единый формат: <code>{ "error": "текст" }</code></p>
-  <table>
-    <tr><th>Ситуация</th><th>HTTP</th></tr>
-    <tr><td>Некорректные поля / JSON / enum</td><td class="http">400</td></tr>
-    <tr><td>Заявка не найдена</td><td class="http">404</td></tr>
-    <tr><td>Недопустимый переход статуса</td><td class="http">409</td></tr>
-    <tr><td>Внутренняя ошибка</td><td class="http">500</td></tr>
-  </table>
-  <pre><code>"Поле title обязательно"
+ <h2>Модели и enum-ы</h2>
+ <div class="grid g2">
+ <div class="card"><h3>Ticket</h3><p>id, title, description, category, priority, audience, status, author, assignee, createdAt, updatedAt, allowedStatuses</p></div>
+ <div class="card"><h3>HistoryEntry</h3><p>field (status / assignee), oldValue, newValue, changedBy, changedAt</p></div>
+ <div class="card"><h3>Comment</h3><p>author, text, createdAt</p></div>
+ <div class="card"><h3>Status</h3><div class="chips"><span class="chip NEW">NEW</span><span class="chip PROG">IN_PROGRESS</span><span class="chip DONE">RESOLVED</span><span class="chip CLOSED">CLOSED</span></div></div>
+ <div class="card"><h3>Category</h3><p>TECHNICAL_PROBLEM, ACCESS, EQUIPMENT, SOFTWARE, NETWORK, OTHER</p></div>
+ <div class="card"><h3>Priority</h3><p>LOW, MEDIUM, HIGH, CRITICAL</p></div>
+ </div>
+</section>
+
+
+<section class="slide">
+ <h2>Жизненный цикл заявки</h2>
+ <div class="life">
+ <div class="card"><span class="chip NEW">NEW</span><div class="lbl">можно перевести в</div><div class="chips"><span class="chip PROG">IN_PROGRESS</span><span class="chip CLOSED">CLOSED</span></div></div>
+ <div class="card"><span class="chip PROG">IN_PROGRESS</span><div class="lbl">можно перевести в</div><div class="chips"><span class="chip DONE">RESOLVED</span><span class="chip NEW">NEW</span></div></div>
+ <div class="card"><span class="chip DONE">RESOLVED</span><div class="lbl">можно перевести в</div><div class="chips"><span class="chip CLOSED">CLOSED</span><span class="chip PROG">IN_PROGRESS</span></div></div>
+ <div class="card"><span class="chip CLOSED">CLOSED</span><div class="lbl">конечный статус</div><div class="muted">переходов нет</div></div>
+ </div>
+ <ul>
+ <li>allowedStatuses в ответе Ticket говорит фронтенду, куда можно перевести заявку.</li>
+ <li>Недопустимый переход → 409 Conflict.</li>
+ </ul>
+</section>
+
+
+<section class="slide">
+ <h2>API: заявки</h2>
+ <ul class="api">
+ <li><span class="m POST">POST</span><code>/api/tickets</code><span class="d">создать заявку</span></li>
+ <li><span class="m GET">GET</span><code>/api/tickets</code><span class="d">список всех заявок</span></li>
+ <li><span class="m GET">GET</span><code>/api/tickets/{id}</code><span class="d">заявка по id</span></li>
+ <li><span class="m PATCH">PATCH</span><code>/api/tickets/{id}/status</code><span class="d">сменить статус</span></li>
+ <li><span class="m PATCH">PATCH</span><code>/api/tickets/{id}/assignee</code><span class="d">назначить исполнителя</span></li>
+ <li><span class="m GET">GET</span><code>/api/tickets/{id}/history</code><span class="d">история изменений</span></li>
+ </ul>
+ <p class="muted" style="margin-top:14px">Фильтры GET /api/tickets: status, category, priority, audience, assignee, q.</p>
+</section>
+
+
+<section class="slide">
+ <h2>API: комментарии и health</h2>
+ <ul class="api">
+ <li><span class="m GET">GET</span><code>/api/health</code><span class="d"><code>{"status":"ok"}</code></span></li>
+ <li><span class="m POST">POST</span><code>/api/tickets/{id}/comments</code><span class="d">добавить комментарий</span></li>
+ <li><span class="m GET">GET</span><code>/api/tickets/{id}/comments</code><span class="d">список комментариев</span></li>
+ </ul>
+ <p class="muted" style="margin-top:14px">Ограничения: author ≤ 100, text ≤ 2000; заявка должна существовать, иначе 404.</p>
+</section>
+
+
+<section class="slide">
+ <h2>Валидация и ошибки</h2>
+ <p>Единый формат: <code>{ "error": "текст" }</code></p>
+ <table>
+ <tr><th>Ситуация</th><th>HTTP</th></tr>
+ <tr><td>Некорректные поля / JSON / enum</td><td class="http">400</td></tr>
+ <tr><td>Заявка не найдена</td><td class="http">404</td></tr>
+ <tr><td>Недопустимый переход статуса</td><td class="http">409</td></tr>
+ <tr><td>Внутренняя ошибка</td><td class="http">500</td></tr>
+ </table>
+ <pre><code>"Поле title обязательно"
 "Поле text длиннее 2000 символов"
 "Переход статуса CLOSED -> NEW недопустим"</code></pre>
 </section>
 
-<section class="slide">
-  <h2>Хранилище и конфигурация</h2>
-  <ul class="two">
-    <li><code>DATA_FILE</code> (по умолчанию <code>data/helpdesk.json</code>).</li>
-    <li><code>JsonFileStore</code> читает файл при старте, сохраняет изменения.</li>
-    <li><code>AppConfig.createApp()</code> — in-memory (для тестов).</li>
-    <li><code>AppConfig.createApp(Path)</code> — файловое хранилище.</li>
-    <li><code>PORT</code> (по умолчанию 7070).</li>
-    <li>CORS: anyHost().</li>
-    <li>Jackson: ISO-8601 даты, игнор неизвестных полей.</li>
-  </ul>
-</section>
 
 <section class="slide">
-  <h2>Сборка, тесты, запуск</h2>
-  <pre><code>mvn clean package
+ <h2>Хранилище и конфигурация</h2>
+ <ul class="two">
+ <li><code>DATA_FILE</code> (по умолчанию <code>data/helpdesk.json</code>).</li>
+ <li><code>JsonFileStore</code> читает файл при старте, сохраняет изменения.</li>
+ <li><code>AppConfig.createApp()</code> — in-memory (для тестов).</li>
+ <li><code>AppConfig.createApp(Path)</code> — файловое хранилище.</li>
+ <li><code>PORT</code> (по умолчанию 7070).</li>
+ <li>CORS: anyHost().</li>
+ <li>Jackson: ISO-8601 даты, игнор неизвестных полей.</li>
+ </ul>
+</section>
+
+
+<section class="slide">
+ <h2>Сборка, тесты, запуск</h2>
+ <pre><code>mvn clean package
 java -jar target/helpdesk.jar</code></pre>
-  <ul>
-    <li>Java 17, Maven, Javalin 6.7.0, Jackson 2.18.2.</li>
-    <li>Тесты: JUnit 5 + javalin-testtools.</li>
-    <li>Покрытие: JaCoCo → target/site/jacoco/index.html.</li>
-    <li>Fat-jar: target/helpdesk.jar (Main-Class: ru.ithub.helpdesk.Main).</li>
-    <li>CI: GitHub Actions (.github/workflows).</li>
-  </ul>
+ <ul>
+ <li>Java 17, Maven, Javalin 6.7.0, Jackson 2.18.2.</li>
+ <li>Тесты: JUnit 5 + javalin-testtools.</li>
+ <li>Покрытие: JaCoCo → target/site/jacoco/index.html.</li>
+ <li>Fat-jar: target/helpdesk.jar (Main-Class: ru.ithub.helpdesk.Main).</li>
+ <li>CI: GitHub Actions (.github/workflows).</li>
+ </ul>
+</section>
+
+
+<section class="slide">
+ <h2>Тестирование</h2>
+ <div class="grid g2">
+  <div class="card">
+   <h3>Ростислав — QA Engineer</h3>
+   <ul>
+    <li>Подготовил и актуализировал автоматизированные тесты на JUnit 5.</li>
+    <li>Проверил модели Ticket, Comment и HistoryEntry.</li>
+    <li>Добавил проверки JSON-хранилища и файловых репозиториев.</li>
+    <li>Обновил тесты сервисов и контроллера после изменений backend.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Результаты тестирования</h3>
+   <ul>
+    <li><b>130 тестов</b> выполнено успешно; 0 ошибок и 0 failures.</li>
+    <li><b>93%</b> покрытия инструкций по JaCoCo.</li>
+    <li><b>84%</b> покрытия ветвлений по JaCoCo.</li>
+    <li>Вручную проверен E2E-сценарий: создание заявки → назначение исполнителя → смена статуса → комментарий.</li>
+    <li>Изменения отправлены в GitHub через ветку <code>feature/qa-testing</code> и Pull Request.</li>
+   </ul>
+  </div>
+ </div>
 </section>
 
 <section class="slide">
-  <h2>Итоги и развитие</h2>
-  <div class="grid g2">
-    <div class="card"><h3>Сделано</h3>
-      <ul>
-        <li>REST API, валидация, история, комментарии, Kanban-фронтенд.</li>
-        <li>Единый контракт Frontend ↔ Backend.</li>
-      </ul>
-    </div>
-    <div class="card"><h3>Возможные улучшения</h3>
-      <ul>
-        <li>пагинация и сортировка GET /api/tickets;</li>
-        <li>аутентификация и авторизация;</li>
-        <li>пользователи и роли вместо строк author / assignee;</li>
-        <li>БД вместо JSON-файла;</li>
-        <li>OpenAPI-спецификация.</li>
-      </ul>
-    </div>
-  </div>
+ <h2>Итоги и развитие</h2>
+ <div class="grid g2">
+ <div class="card"><h3>Сделано</h3>
+ <ul>
+ <li>REST API, валидация, история, комментарии, Kanban-фронтенд.</li>
+ <li>Единый контракт Frontend ↔ Backend.</li>
+ </ul>
+ </div>
+ <div class="card"><h3>Возможные улучшения</h3>
+ <ul>
+ <li>пагинация и сортировка GET /api/tickets;</li>
+ <li>аутентификация и авторизация;</li>
+ <li>пользователи и роли вместо строк author / assignee;</li>
+ <li>БД вместо JSON-файла;</li>
+ <li>OpenAPI-спецификация.</li>
+ </ul>
+ </div>
+ </div>
 </section>
+
 
 </main>
 
+
 <div class="nav">
-  <button id="prev" disabled>← Назад</button>
-  <div class="bar"><i id="bar"></i></div>
-  <span class="counter" id="counter">1 / 12</span>
-  <button id="next">Вперёд →</button>
+ <button id="prev" disabled>← Назад</button>
+ <div class="bar"><i id="bar"></i></div>
+ <span class="counter" id="counter">1 / 12</span>
+ <button id="next">Вперёд →</button>
 </div>
 
+
 <script>
-  const slides=[...document.querySelectorAll('.slide')];
-  let idx=0;
-  const prev=document.getElementById('prev'),next=document.getElementById('next'),
-        counter=document.getElementById('counter'),bar=document.getElementById('bar');
-  function render(){
-    slides.forEach((s,i)=>s.classList.toggle('active',i===idx));
-    counter.textContent=(idx+1)+' / '+slides.length;
-    bar.style.width=((idx+1)/slides.length*100)+'%';
-    prev.disabled=idx===0; next.disabled=idx===slides.length-1;
-  }
-  function go(n){ if(n>=0&&n<slides.length){idx=n;render();} }
-  prev.addEventListener('click',()=>go(idx-1));
-  next.addEventListener('click',()=>go(idx+1));
-  document.addEventListener('keydown',e=>{
-    if(['ArrowRight','PageDown',' '].includes(e.key)){go(idx+1);e.preventDefault();}
-    if(['ArrowLeft','PageUp'].includes(e.key)){go(idx-1);e.preventDefault();}
-    if(e.key==='Home')go(0);
-    if(e.key==='End')go(slides.length-1);
-  });
-  render();
+ const slides=[...document.querySelectorAll('.slide')];
+ let idx=0;
+ const prev=document.getElementById('prev'),next=document.getElementById('next'),
+ counter=document.getElementById('counter'),bar=document.getElementById('bar');
+ function render(){
+ slides.forEach((s,i)=>s.classList.toggle('active',i===idx));
+ counter.textContent=(idx+1)+' / '+slides.length;
+ bar.style.width=((idx+1)/slides.length*100)+'%';
+ prev.disabled=idx===0; next.disabled=idx===slides.length-1;
+ }
+ function go(n){ if(n>=0&&n<slides.length){idx=n;render();} }
+ prev.addEventListener('click',()=>go(idx-1));
+ next.addEventListener('click',()=>go(idx+1));
+ document.addEventListener('keydown',e=>{
+ if(['ArrowRight','PageDown',' '].includes(e.key)){go(idx+1);e.preventDefault();}
+ if(['ArrowLeft','PageUp'].includes(e.key)){go(idx-1);e.preventDefault();}
+ if(e.key==='Home')go(0);
+ if(e.key==='End')go(slides.length-1);
+ });
+ render();
 </script>
 </body>
 </html>
